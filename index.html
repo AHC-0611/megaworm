@@ -27,6 +27,15 @@ header p{margin:0;font-weight:800}
 canvas{display:block;width:100%;height:100%}
 .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(10,30,14,.6);color:#fff8e6;padding:16px}
 .over[hidden]{display:none}
+.home{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at center,rgba(10,30,14,.25),rgba(10,30,14,.75));color:#fff8e6;overflow:auto}
+.home[hidden]{display:none}
+.logo{font:400 clamp(56px,11vw,120px)/.9 "Lilita One",Impact,sans-serif;margin:0 0 10px;color:#ffd447;text-shadow:0 6px 0 #5a3416,0 10px 24px rgba(0,0,0,.45);letter-spacing:2px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.05)}}
+.tag{font-weight:800;font-size:18px;margin:0 0 18px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#hplay{font-size:30px;padding:14px 46px;background:#ffd447;color:#1d1008;box-shadow:0 6px 0 #8a6a00}
+.howp{max-width:560px;margin:16px auto 0;background:rgba(29,16,8,.85);border:3px solid #5a3416;border-radius:16px;padding:12px 18px;text-align:left}
+.howp p{margin:6px 0;font-size:15px}.howp b{color:#ffd447}
+@media(max-width:640px){.home{padding:6px}.logo{font-size:44px;margin-bottom:4px}.tag{display:none}.home .row{gap:6px}.home button{font-size:13px;padding:6px 10px;min-height:34px}#hplay{font-size:18px;padding:6px 20px}.howp{margin-top:8px;padding:8px 10px}.howp p{font-size:12px}}
 .over h2{font:400 clamp(30px,6vw,56px)/1 "Lilita One",sans-serif;margin:0 0 8px;color:#ffd447;text-shadow:0 4px 0 #5a3416}
 .over p{margin:0 auto 14px;max-width:46ch}
 .over .row{gap:8px}.over{overflow:auto}.over>div{width:100%}
@@ -67,15 +76,30 @@ button.sm{font-size:17px;padding:8px 18px}
 </style>
 <main>
 <header>
-  <div><h1>Mega Worm</h1><p>One hungry worm. Four worlds full of snacks.</p></div>
+  <div><h1>Mega Worm</h1><p>One hungry worm. Five worlds full of snacks.</p></div>
   <div class="hud"><span id="st">Stage 1: The Jungle</span><span id="lv">♥ 0</span><span id="sc">Score 0</span><span id="hs">Best 0</span><button class="sm" type="button" id="fsb" aria-label="Fullscreen">Fullscreen</button></div>
 </header>
 <div class="box" id="box">
   <canvas id="c"></canvas>
   <button type="button" id="fsx" aria-label="Exit fullscreen">Exit fullscreen</button>
-  <div class="over" id="ov">
+  <div class="home" id="home">
     <div>
-      <h2 id="ot">Mega Worm</h2>
+      <h2 class="logo">MEGA<br>WORM</h2>
+      <p class="tag">One hungry worm. Five worlds. Way too many school buses.</p>
+      <div class="row"><button type="button" id="hplay">PLAY</button><button type="button" class="ghost" id="hhow">How to play</button><button type="button" class="ghost" id="hface">Add your face</button></div>
+      <div class="howp" id="howp" hidden>
+        <p><b>Move:</b> WASD, arrow keys, or mouse/touchpad. <b>Dash (HUSS!):</b> Space or double-click.</p>
+        <p><b>Eat</b> animals smaller than you to grow. <b>Run</b> from ones with a red <b>!</b> over them, because they're bigger than you.</p>
+        <p>Grow big enough and a <b>dig hole</b> appears. Crawl in to tunnel to the next world.</p>
+        <p>Warning triangles show where something is about to spawn. Hearts are extra lives, so grab them fast.</p>
+        <p>Pick 1 to 3 players and one of 8 modes on the next screen.</p>
+      </div>
+    </div>
+  </div>
+  <div class="over" id="ov" hidden>
+    <div>
+      <button type="button" class="ghost sm" id="tohome" style="position:absolute;top:10px;left:10px;font-size:14px;padding:6px 12px;min-height:34px">&lsaquo; Home</button>
+      <h2 id="ot">Choose a mode</h2>
       <p id="om">Eat smaller animals, dodge bigger ones, then dig into the hole to tunnel to the next world. Slide to pick a mode:</p>
       <div class="pcount" id="pcount"><b>Players</b><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button class="sm ghost" type="button" id="up2" style="margin-left:10px">Add your face</button></div>
       <p class="small" id="phint" style="margin:4px auto 6px"></p>
@@ -192,6 +216,12 @@ const markMode=()=>{const r=go.getBoundingClientRect(),cx=r.left+r.width/2;let b
 go.addEventListener('scroll',()=>requestAnimationFrame(markMode));
 cards.forEach((c,i)=>{c.querySelector('button').onclick=e=>{e.stopPropagation();playMode(c.dataset.k)};c.onclick=()=>{if(i===mi)playMode(c.dataset.k);else toMode(i)}});
 mprev.onclick=()=>toMode(mi-1);mnext.onclick=()=>toMode(mi+1);
+const home=el('home');let homeT0=performance.now();
+const showHome=()=>{home.hidden=false;ov.hidden=true;homeT0=performance.now();requestAnimationFrame(homeLoop)};
+const showModes=()=>{home.hidden=true;ot.textContent='Choose a mode';om.textContent='Eat smaller animals, dodge bigger ones, then dig into the hole to tunnel to the next world. Slide to pick a mode:';ov.hidden=false;requestAnimationFrame(()=>{toMode(mi,false);markMode()});go.focus()};
+function homeLoop(now){if(home.hidden||running)return;const t=(now-homeT0)/1000;P.x=W/2+Math.cos(t*.7)*300;P.y=H/2+60+Math.sin(t*1.4)*130;P.vx=-Math.sin(t*.7)*210;P.vy=Math.cos(t*1.4)*180;const h=P.trail[0];if(Math.hypot(P.x-h.x,P.y-h.y)>2){P.trail.unshift({x:P.x,y:P.y});if(P.trail.length>600)P.trail.pop()}draw(now/1000);requestAnimationFrame(homeLoop)}
+el('hplay').onclick=showModes;el('hhow').onclick=()=>{const hp=el('howp');hp.hidden=!hp.hidden};el('hface').onclick=()=>el('file').click();el('tohome').onclick=showHome;
+addEventListener('keydown',e=>{if(!home.hidden&&!running&&e.key==='Enter'){e.preventDefault();showModes()}});
 addEventListener('keydown',e=>{if(ov.hidden||running)return;if(e.key==='ArrowLeft'){toMode(mi-1);e.preventDefault()}else if(e.key==='ArrowRight'){toMode(mi+1);e.preventDefault()}else if(e.key==='Enter'){playMode(cards[mi].dataset.k);e.preventDefault()}});
 {let saved=0;try{saved=Math.max(0,MODES.findIndex(m=>m[0]===localStorage.getItem('wormMode')))}catch(e){}requestAnimationFrame(()=>{toMode(saved,false);markMode()})}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&running)e.preventDefault();if(running){if(players.length>1){if(e.key===' ')dashFor(players[0]);else if(e.key==='Enter'||e.key==='/'||e.key==='Shift')dashFor(players[1])}else if(e.key===' ')dash()}});
@@ -1081,7 +1111,7 @@ crop.addEventListener('pointermove',e=>{if(!drg)return;const f=280/crop.getBound
 crop.addEventListener('pointerup',()=>{drg=null});
 el('use').onclick=()=>{const c=document.createElement('canvas');c.width=180;c.height=240;const g=c.getContext('2d'),k=280/Math.min(src.width,src.height)*zs;g.beginPath();g.ellipse(90,120,90,120,0,0,6.28);g.clip();g.drawImage(src,140+zx-src.width*k/2-50,140+zy-src.height*k/2-20,src.width*k,src.height*k);const im=new Image();im.onload=()=>{faceImg=im;if(!running)draw(0)};im.src=c.toDataURL();md.hidden=true};
 el('cancel').onclick=()=>{md.hidden=true};
-reset();draw(0);
+reset();warns.forEach(w=>w.fn());warns=[];draw(0);requestAnimationFrame(homeLoop);
 window.__test={spawnBear(){bearT=0},spawnGrem(){gremT=0},get bear(){return bear},get grem(){return grem},get bugs(){return bugs},startMicro(){startMicro(P)},get buses(){return buses},get tinies(){return tinies},get players(){return players},setNP(n){NP=n},spawnKid(){kidT=0},get kid(){return kid},get aura(){return aura},get boostT(){return boostT},get ghosts(){return ghosts},get cam(){return[camX,camY]},get browns(){return browns},get hole(){return hole},spawnHeart(){heartT=0},get heart(){return heart},get lives(){return lives},get nanas(){return nanas},get poison(){return poison},get bus(){return buses[0]||null},spawnCool(){cmT=0},get spuds(){return spuds},spawnSanta(){santaT=0},get gifts(){return gifts},spawnBurger(){burgerT=0},get burger(){return burger},addPeel(x,y){peels.push({x,y,l:16,a:1})},spawnBus(y){buses.push({dir:1,x:-140,y,warn:0,t:0})},addSpud(x,y){spuds.push({x,y,t:1,fuse:99})},get P(){return P},get mk(){return mk},set si(v){si=v},buildStage,get phase(){return phase},set phase(v){phase=v}};
 }
 </script>
