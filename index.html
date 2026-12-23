@@ -94,11 +94,12 @@ button.sm{font-size:17px;padding:8px 18px}
   <span><b>INSANE (and Gradual, level by level) adds:</b></span>
   <span><b>Golden bananas:</b> 5 seconds unstoppable</span>
   <span><b>Purple bananas:</b> poison, you shrink</span>
+  <span><b>Tiny blue bananas:</b> shrink you to barely anything</span>
   <span><b>Cool monkey:</b> struts in with shades and a peanut launcher. When the red laser locks on, move!</span>
   <span><b>Santa:</b> drops mystery presents. Each one opens into a bomb, an animal of any size, or a banana</span>
   <span><b>Runaway burger:</b> catch it to get super big! It's fast, so dash</span>
   <span><b>Banana peels:</b> slip and spin in circles for a few seconds</span>
-  <span><b>School bus:</b> dodge it! It turns animals into salted pork you can eat, and blows up if it hits a potato, and skids diagonally on a banana peel, shrinks into a zippy mini bus on a poison banana, and spins out then explodes on a golden banana</span>
+  <span><b>School bus:</b> dodge it! It turns animals into salted pork you can eat, and blows up if it hits a potato, and skids diagonally on a banana peel, turns into a homing missile on a tiny banana, shrinks into a zippy mini bus on a poison banana, and spins out then explodes on a golden banana</span>
   <span><b>Cringe potatoes:</b> get out of the circle before they fart-explode!</span>
   <span><button class="sm" id="up">Add your face</button></span>
 </div>
@@ -117,7 +118,7 @@ button.sm{font-size:17px;padding:8px 18px}
 const FACE_SRC=(()=>{const c=document.createElement('canvas');c.width=180;c.height=240;const g=c.getContext('2d'),gr=g.createRadialGradient(70,90,20,90,120,120);gr.addColorStop(0,'#e3b49c');gr.addColorStop(1,'#c48c72');g.fillStyle=gr;g.strokeStyle='#8a5a44';g.lineWidth=6;g.beginPath();g.ellipse(90,120,84,114,0,0,6.28);g.fill();g.stroke();return c.toDataURL()})();
 const el=i=>document.getElementById(i);
 const cv=el('c'),ctx=cv.getContext('2d'),box=el('box'),ov=el('ov'),ot=el('ot'),om=el('om'),go=el('go');
-let players=[],NP=1,ZM=1,digger=null,kid=null,kidT=60,aura=null,boostT=0,SCH=false,walls=[],wsegs=[],MC=20,MR=12,mrw=[],mbw=[],WW=1000,WH=625,camX=0,camY=0,ghosts=[],stageTime=0,CW=100,CH=1250/12,fogC=null,OW=false,browns=[],brownT=6,SDI=false,LOSE=false,INS=false,GRAD=false,feats=new Set();const mprev=el('mprev'),mnext=el('mnext'),mdots=el('mdots');
+let tinies=[],tinyT=10,players=[],NP=1,ZM=1,digger=null,kid=null,kidT=60,aura=null,boostT=0,SCH=false,walls=[],wsegs=[],MC=20,MR=12,mrw=[],mbw=[],WW=1000,WH=625,camX=0,camY=0,ghosts=[],stageTime=0,CW=100,CH=1250/12,fogC=null,OW=false,browns=[],brownT=6,SDI=false,LOSE=false,INS=false,GRAD=false,feats=new Set();const mprev=el('mprev'),mnext=el('mnext'),mdots=el('mdots');
 const FEATS={gold:'Golden bananas',poison:'Poison bananas',peel:'Banana peels',potato:'Fart potatoes',bus:'School bus',burger:'Runaway burger',santa:'Santa',cool:'Cool monkey'};
 const on=f=>INS||(SDI&&f!=='gold')||(GRAD&&feats.has(f))||(LOSE&&f==='bus');
 const modeName=()=>SCH?'School':OW?'Open World':SDI?'SUPER DUPER INSANE':INS?'INSANE':GRAD?'Gradual':LOSE?'Loser':'';
@@ -144,7 +145,7 @@ function stage(){return SCH?SCHOOL_ST:STAGES[si%STAGES.length]}
 function freshWorm(x,y){P={x,y,r:22,vx:0,vy:0,ghost:0,slip:0,spin:0,sa:0,scx:0,scy:0,chomp:0,dash:1,dashT:0,inv:0,trail:[]};for(let i=0;i<200;i++)P.trail.push({x:x-i*2,y})}
 const kidOK=()=>!SCH&&!OW&&!LOSE,kidDelay=()=>(INS||SDI)?30+Math.random()*30:70+Math.random()*60;
 function buildStage(){kid=null;aura=null;kidT=kidDelay();WW=SCH?2000:W;WH=SCH?1250:H;stageTime=0;ghosts=[];if(SCH){makeMaze();players.forEach((q,i)=>{q.x=CW/2+i*18;q.y=CH/2+i*14;q.trail=[];for(let k=0;k<200;k++)q.trail.push({x:q.x,y:q.y-k*.5})})}
-  field=makeField(stage().ground);if(SCH){drawWalls(field.getContext('2d'));const n=Math.min(16,6+si*2);let tries=0;while(ghosts.length<n&&tries<500){tries++;const c=Math.random()*MC|0,r=Math.random()*MR|0;if(c+r<6||(c===MC-1&&r===MR-1)||ghosts.some(g=>g.c===c&&g.r===r))continue;ghosts.push({c,r,x:c*CW+CW/2,y:r*CH+CH/2,state:'idle',t:Math.random()*9,cd:Math.random()*2,next:null,rp:0})}}mk=[];warns=[];heart=null;heartDone=false;heartT=6+Math.random()*20;nanas=[];poison=[];hole=null;browns=[];brownT=6;cm=null;cmT=18+Math.random()*12;nuts=[];santa=null;santaT=15+Math.random()*10;gifts=[];burger=null;burgerT=10+Math.random()*8;peels=[];peelT=5;spuds=[];clouds=[];spudT=5;bus=null;busT=8+Math.random()*6;pork=[];booms=[];spawnT=0;nanaT=8;poisonT=4;if(!OW&&!SCH)for(let i=0;i<9;i++)spawn(true);
+  field=makeField(stage().ground);if(SCH){drawWalls(field.getContext('2d'));const n=Math.min(16,6+si*2);let tries=0;while(ghosts.length<n&&tries<500){tries++;const c=Math.random()*MC|0,r=Math.random()*MR|0;if(c+r<6||(c===MC-1&&r===MR-1)||ghosts.some(g=>g.c===c&&g.r===r))continue;ghosts.push({c,r,x:c*CW+CW/2,y:r*CH+CH/2,state:'idle',t:Math.random()*9,cd:Math.random()*2,next:null,rp:0})}}mk=[];warns=[];heart=null;heartDone=false;heartT=6+Math.random()*20;nanas=[];poison=[];hole=null;tinies=[];tinyT=8+Math.random()*8;browns=[];brownT=6;cm=null;cmT=18+Math.random()*12;nuts=[];santa=null;santaT=15+Math.random()*10;gifts=[];burger=null;burgerT=10+Math.random()*8;peels=[];peelT=5;spuds=[];clouds=[];spudT=5;bus=null;busT=8+Math.random()*6;pork=[];booms=[];spawnT=0;nanaT=8;poisonT=4;if(!OW&&!SCH)for(let i=0;i<9;i++)spawn(true);
   else if(OW){let x,y,tr=0;do{x=100+Math.random()*(W-200);y=110+Math.random()*(H-200);tr++}while(Math.hypot(x-W/2,y-H/2)<200&&tr<30);spuds.push({x,y,t:1,fuse:1e9,killer:true})}stEl.textContent=(modeName()?modeName()+' · ':'')+'Stage '+(si+1)+': '+stage().name}
 const PCOL=[['#d39f88','#c99178','#8a5a44'],['#8fd46a','#78c055','#3f7a2e'],['#7ab8ff','#62a2ee','#2b5f9e']],CTRL=['wasd','arrows','mouse'];
 function blankHead(c1,c2,ln){const c=document.createElement('canvas');c.width=180;c.height=240;const g=c.getContext('2d'),gr=g.createRadialGradient(70,90,20,90,120,120);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.strokeStyle=ln;g.lineWidth=6;g.beginPath();g.ellipse(90,120,84,114,0,0,6.28);g.fill();g.stroke();const im=new Image();im.src=c.toDataURL();return im}
@@ -154,7 +155,7 @@ function nearest(o){let b=null,bd=1e9;for(const q of players)if(!q.dead){const d
 function spawnPlayers(){const n=NP;players=[];for(let i=0;i<n;i++){freshWorm(W/2+(i-(n-1)/2)*110,H/2);Object.assign(P,{id:i,cols:PCOL[i],ctrl:n>1?CTRL[i]:'all',face:i===0?null:HEADS[i]});players.push(P)}P=players[0]}
 function multiStep(dt){let first=true;for(const q of players.slice()){if(phase!=='play'||!running)break;if(q.dead)continue;P=q;step(dt,first?dt:0);first=false}P=live()[0]||players[0]}
 function dashFor(q){if(!q||q.dead)return;const o=P;P=q;dash();P=o}
-function reset(){si=0;boostT=0;cracks=null;lives=0;feats=new Set(GRAD?['gold','poison','peel']:[]);score=0;fx=[];phase='play';spawnPlayers();buildStage();upd()}
+function reset(){si=0;boostT=0;cracks=null;lives=0;feats=new Set(GRAD?['gold','poison','peel','tiny']:[]);score=0;fx=[];phase='play';spawnPlayers();buildStage();upd()}
 function segs(){return 6+Math.floor((P.r-16)/4)}
 function spawn(init){
   const big=!LOSE&&Math.random()<.25+Math.min(.2,si*.05);
@@ -249,6 +250,8 @@ function step(dt,wd){
   for(const f of nanas){f.l-=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+18){f.l=0;P.inv=5;burst(f.x,f.y,'#ffd447',16,'MEGA WORM MODE!')}}
   for(const f of poison){f.l-=wd;f.t+=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+16){f.l=0;P.r=Math.max(16,P.r*.72);shake=8;burst(f.x,f.y,'#9b5de5',18,'POISONED! SHRINK!','#c9f27a')}}
   nanas=nanas.filter(f=>f.l>0);poison=poison.filter(f=>f.l>0);
+  tinyT-=wd*EV;if(on('tiny')&&tinyT<=0&&tinies.length<2){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#8fe3ff',()=>tinies.push({x,y,l:10,t:Math.random()*6}));tinyT=12+Math.random()*8}
+  for(const f of tinies){f.l-=wd;f.t+=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+16){f.l=0;P.r=9;shake=10;burst(f.x,f.y,'#8fe3ff',22,'MICRO WORM! TINY!','#bff2ff')}}tinies=tinies.filter(f=>f.l>0);
   brownT-=wd*EV;if(SDI&&brownT<=0&&browns.length<3){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#7a4a1e',()=>browns.push({x,y,l:14,t:Math.random()*6}));brownT=5+Math.random()*5}
   for(const f of browns)f.l-=wd;browns=browns.filter(f=>f.l>0);
   peelT-=wd*EV;if(on('peel')&&peelT<=0&&peels.length<2+Math.min(2,si)){const x=60+Math.random()*(W-120),y=70+Math.random()*(H-140);warnThen(x,y,'#ffd447',()=>peels.push({x,y,l:16,a:Math.random()*6}));peelT=6+Math.random()*6}
@@ -294,20 +297,24 @@ function step(dt,wd){
   // ---- school bus ----
   busT-=wd*EV;if(on('bus')&&!bus&&busT<=0){const dir=Math.random()<.5?1:-1;bus={dir,x:dir>0?-140:W+140,y:90+Math.random()*(H-200),warn:1.6,t:0}}
   if(bus){bus.t+=wd;if(bus.warn>0)bus.warn-=wd;else{const sc=bus.mini?.5:1;
-    if(bus.spinT!=null){bus.spinT-=wd;bus.rot=(bus.rot||0)+wd*(18+(2.5-bus.spinT)*10);bus.x+=bus.dir*50*wd;shake=4;if(Math.random()<.5)fx.push({x:bus.x+(Math.random()-.5)*80,y:bus.y+(Math.random()-.5)*40,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,l:.4,c:Math.random()<.5?'#ffd447':'rgba(80,80,80,.7)',r:4+Math.random()*5});if(bus.spinT<=0){busBoom(bus.x,bus.y)}}
+    if(bus.missile){bus.mT-=wd;const T=nearest(bus),want=Math.atan2(T.y-bus.y,T.x-bus.x);let da=Math.atan2(Math.sin(want-bus.ang),Math.cos(want-bus.ang));bus.ang+=Math.max(-2.6*wd,Math.min(2.6*wd,da));const sp=330+si*15;bus.x+=Math.cos(bus.ang)*sp*wd;bus.y+=Math.sin(bus.ang)*sp*wd;bus.x=Math.max(20,Math.min(W-20,bus.x));bus.y=Math.max(20,Math.min(H-20,bus.y));
+      if(wd>0)for(let q=0;q<2;q++)fx.push({x:bus.x-Math.cos(bus.ang)*50+(Math.random()-.5)*8,y:bus.y-Math.sin(bus.ang)*50+(Math.random()-.5)*8,vx:-Math.cos(bus.ang)*40+(Math.random()-.5)*30,vy:-Math.sin(bus.ang)*40+(Math.random()-.5)*30,l:.9+Math.random()*.4,c:'rgba(150,150,150,.55)',r:6+Math.random()*7});
+      if(bus.mT<=0)busBoom(bus.x,bus.y)}
+    else if(bus.spinT!=null){bus.spinT-=wd;bus.rot=(bus.rot||0)+wd*(18+(2.5-bus.spinT)*10);bus.x+=bus.dir*50*wd;shake=4;if(Math.random()<.5)fx.push({x:bus.x+(Math.random()-.5)*80,y:bus.y+(Math.random()-.5)*40,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,l:.4,c:Math.random()<.5?'#ffd447':'rgba(80,80,80,.7)',r:4+Math.random()*5});if(bus.spinT<=0){busBoom(bus.x,bus.y)}}
     else if(bus.mini){bus.miniT-=wd;bus.turn-=wd;if(bus.turn<=0){const a=Math.random()*6.28,sp=700+si*40;bus.mvx=Math.cos(a)*sp;bus.mvy=Math.sin(a)*sp;bus.turn=.5+Math.random()*.6}
       bus.x+=bus.mvx*wd;bus.y+=bus.mvy*wd;if(bus.x<50||bus.x>W-50){bus.mvx*=-1;bus.x=Math.max(50,Math.min(W-50,bus.x))}if(bus.y<30||bus.y>H-30){bus.mvy*=-1;bus.y=Math.max(30,Math.min(H-30,bus.y))}
       if(bus.miniT<=0){burst(bus.x,bus.y,'#ffffff',14,'poof!','#fff8e6');bus=null;busT=10+Math.random()*10}}
     else{bus.x+=bus.dir*(430+si*30)*wd;if(bus.vy){bus.y+=bus.vy*wd;if(bus.y<BH/2+8||bus.y>H-BH/2-8){bus.vy*=-1;bus.y=Math.max(BH/2+8,Math.min(H-BH/2-8,bus.y));shake=6}}}
-    if(bus){const hit=(cx,cy,cr)=>{const hw=BW/2*sc,hh=BH/2*sc,nx=Math.max(bus.x-hw,Math.min(cx,bus.x+hw)),ny=Math.max(bus.y-hh,Math.min(cy,bus.y+hh));return Math.hypot(cx-nx,cy-ny)<cr};
+    if(bus){const hit=(cx,cy,cr)=>{if(bus.missile)return Math.hypot(cx-bus.x,cy-bus.y)<cr+28;const hw=BW/2*sc,hh=BH/2*sc,nx=Math.max(bus.x-hw,Math.min(cx,bus.x+hw)),ny=Math.max(bus.y-hh,Math.min(cy,bus.y+hh));return Math.hypot(cx-nx,cy-ny)<cr};
     for(const sp of spuds)if(sp.t>.5&&hit(sp.x,sp.y,30)){sp.gone=1;for(let q=0;q<3;q++)clouds.push({x:sp.x+(Math.random()-.5)*60,y:sp.y,l:6,r:50,s:Math.random()*9,vx:0,vy:0});busBoom(bus.x,bus.y);break}
-    if(bus&&!bus.mini&&bus.spinT==null)for(const p of peels)if(p.l>0&&hit(p.x,p.y,16)){p.l=0;bus.vy=(Math.random()<.5?-1:1)*(320+si*20);shake=10;burst(p.x,p.y,'#ffd447',14,'SKRRRT!','#ffe36b');for(let q=0;q<10;q++)fx.push({x:bus.x,y:bus.y+30,vx:(Math.random()-.5)*120,vy:Math.random()*-60,l:.6,c:'rgba(60,60,60,.7)',r:5+Math.random()*6})}
-    if(bus&&!bus.mini&&bus.spinT==null)for(const f of poison)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.mini=true;bus.miniT=6;bus.turn=0;bus.vy=0;shake=8;burst(f.x,f.y,'#9b5de5',18,'MINI BUS!','#c9f27a');break}
-    if(bus&&bus.spinT==null)for(const f of browns)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;bus.mini=false;shake=10;burst(f.x,f.y,'#7a4a1e',18,'UH OH... SPINNING!','#e0b98a');break}
-    if(bus&&bus.spinT==null)for(const f of nanas)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;shake=10;burst(f.x,f.y,'#ffd447',18,'UH OH... SPINNING!','#ffe36b');break}
+    if(bus&&!bus.mini&&bus.spinT==null&&!bus.missile)for(const p of peels)if(p.l>0&&hit(p.x,p.y,16)){p.l=0;bus.vy=(Math.random()<.5?-1:1)*(320+si*20);shake=10;burst(p.x,p.y,'#ffd447',14,'SKRRRT!','#ffe36b');for(let q=0;q<10;q++)fx.push({x:bus.x,y:bus.y+30,vx:(Math.random()-.5)*120,vy:Math.random()*-60,l:.6,c:'rgba(60,60,60,.7)',r:5+Math.random()*6})}
+    if(bus&&!bus.mini&&bus.spinT==null&&!bus.missile)for(const f of poison)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.mini=true;bus.miniT=6;bus.turn=0;bus.vy=0;shake=8;burst(f.x,f.y,'#9b5de5',18,'MINI BUS!','#c9f27a');break}
+    if(bus&&bus.spinT==null&&!bus.missile)for(const f of tinies)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.missile=true;bus.mini=false;bus.vy=0;bus.mT=7;bus.ang=bus.dir>0?0:Math.PI;shake=12;burst(f.x,f.y,'#8fe3ff',20,'MISSILE BUS! RUN!','#ff6b6b');break}
+    if(bus&&bus.spinT==null&&!bus.missile)for(const f of browns)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;bus.mini=false;shake=10;burst(f.x,f.y,'#7a4a1e',18,'UH OH... SPINNING!','#e0b98a');break}
+    if(bus&&bus.spinT==null&&!bus.missile)for(const f of nanas)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;shake=10;burst(f.x,f.y,'#ffd447',18,'UH OH... SPINNING!','#ffe36b');break}
     if(bus){for(const d of mk)if(!d.dead&&hit(d.x,d.y,d.r*.7)){d.dead=1;porkify(d,'SALTED PORK!')}if(kid&&hit(kid.x,kid.y,14))killKid();
-      if(!(P.ghost>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);return end(bus.mini?'A mini bus flattened you':'A school bus flattened you')}
-      if(!bus.mini&&(bus.x<-260||bus.x>W+260)){bus=null;busT=10+Math.random()*10}}}}}
+      if(!(P.ghost>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);const why=bus.missile?'A missile bus got you':bus.mini?'A mini bus flattened you':'A school bus flattened you';if(bus.missile)busBoom(bus.x,bus.y);return end(why)}
+      if(!bus.mini&&!bus.missile&&(bus.x<-260||bus.x>W+260)){bus=null;busT=10+Math.random()*10}}}}}
   for(const p of pork){p.l-=wd;if(Math.hypot(p.x-P.x,p.y-P.y)<P.r+16){p.l=0;const pts=Math.max(1,Math.round(p.r*(1+si*.25)*PTS*(boostT>0?2:1)));score+=pts;P.r=Math.min(85,Math.sqrt(P.r*P.r+p.r*p.r*.3));P.chomp=1;burst(p.x,p.y,'#f2b8a0',10,'+'+pts+' SALTY!');upd()}}
   pork=pork.filter(p=>p.l>0);
   for(const b of booms)b.t+=wd;booms=booms.filter(b=>b.t<.7);
@@ -880,6 +887,14 @@ function drawPork(p,t){ctx.save();ctx.translate(p.x,p.y+Math.sin(t*3+p.a)*2);ctx
 function drawBus(t){
   if(bus.warn>0){if(Math.sin(t*18)>0){const ex=bus.dir>0?40:W-40;ctx.fillStyle='rgba(255,60,60,.2)';ctx.fillRect(0,bus.y-BH/2,W,BH);ctx.fillStyle='#ff3b3b';ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ex+bus.dir*30,bus.y);ctx.lineTo(ex-bus.dir*10,bus.y-26);ctx.lineTo(ex-bus.dir*10,bus.y+26);ctx.closePath();ctx.stroke();ctx.fill();
     ctx.font='400 30px "Lilita One",sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#1d1008';ctx.fillStyle='#ffd447';ctx.strokeText('BUS INCOMING!',bus.dir>0?150:W-150,bus.y-40);ctx.fillText('BUS INCOMING!',bus.dir>0?150:W-150,bus.y-40)}return}
+  if(bus.missile){ctx.save();ctx.translate(bus.x,bus.y);ctx.rotate(bus.ang);
+    const fl=14+Math.random()*16;ctx.fillStyle='#ffd447';ctx.beginPath();ctx.moveTo(-50,-9);ctx.lineTo(-50-fl,0);ctx.lineTo(-50,9);ctx.fill();ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(-50,-5);ctx.lineTo(-50-fl*.6,0);ctx.lineTo(-50,5);ctx.fill();
+    ctx.fillStyle='#b5121b';ctx.strokeStyle='#1d1008';ctx.lineWidth=2.5;[[1],[-1]].forEach(([k])=>{ctx.beginPath();ctx.moveTo(-40,k*14);ctx.lineTo(-56,k*30);ctx.lineTo(-24,k*14);ctx.closePath();ctx.fill();ctx.stroke()});
+    ctx.fillStyle='#f7c21a';ctx.beginPath();ctx.roundRect(-50,-16,82,32,8);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#9fd8f0';for(let i=0;i<4;i++){ctx.beginPath();ctx.roundRect(-42+i*18,-11,12,10,2);ctx.fill();ctx.stroke()}
+    ctx.fillStyle='#1d1008';ctx.fillRect(-50,3,82,3);
+    ctx.fillStyle='#e2431e';ctx.beginPath();ctx.moveTo(32,-16);ctx.quadraticCurveTo(62,0,32,16);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.restore();if(bus.mT<1.5&&Math.sin(t*30)>0){ctx.strokeStyle='#ff3b3b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bus.x,bus.y,40,0,6.28);ctx.stroke()}return}
   ctx.save();ctx.translate(bus.x,bus.y);ctx.scale(bus.dir,1);if(bus.mini){ctx.scale(.5,.5);ctx.rotate(Math.atan2(bus.mvy||0,(bus.mvx||1)*bus.dir))}else if(bus.spinT!=null)ctx.rotate(bus.rot);else if(bus.vy)ctx.rotate(Math.atan2(bus.vy,430+si*30)+Math.sin(t*25)*.04);
   if(bus.spinT!=null&&bus.spinT<1&&Math.sin(t*40)>0){ctx.globalAlpha=.85;ctx.filter='brightness(1.6)'}
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,BH*.55,BW*.55,12,0,0,6.28);ctx.fill();
@@ -905,6 +920,7 @@ function drawW(t){
   ctx.drawImage(field,0,0);
   if(hole)drawHole(t);
   for(const f of nanas){ctx.globalAlpha=f.l<2?(Math.sin(t*20)>0?1:.3):1;banana(f.x,f.y+Math.sin(t*4)*4,'#ffd447','#8a5a00');ctx.globalAlpha=1}
+  for(const f of tinies){ctx.globalAlpha=f.l<2?(Math.sin(t*20)>0?1:.3):1;const sc=.75+Math.sin(t*4+f.t)*.08;ctx.save();ctx.translate(f.x,f.y);ctx.scale(sc,sc);banana(0,0,'#8fe3ff','#2b6f8a');ctx.restore();for(let k=0;k<4;k++){const an=t*3+k*1.57+f.t;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(f.x+Math.cos(an)*22,f.y-10+Math.sin(an)*14,1.8,0,6.28);ctx.fill()}ctx.globalAlpha=1}
   for(const f of browns){ctx.globalAlpha=f.l<2?(Math.sin(t*20)>0?1:.3):1;banana(f.x,f.y,'#7a4a1e','#3a2410');ctx.fillStyle='#2a1a0c';[[-8,-14],[4,-19],[12,-10]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(f.x+a,f.y+b,2.5,0,6.28);ctx.fill()});ctx.globalAlpha=1}
   for(const f of poison){ctx.globalAlpha=f.l<2?(Math.sin(t*20)>0?1:.3):1;ctx.fillStyle='rgba(142,224,74,.25)';ctx.beginPath();ctx.arc(f.x,f.y-4,26+Math.sin(t*5+f.t)*3,0,6.28);ctx.fill();banana(f.x,f.y+Math.sin(t*3+f.t)*3,'#9b5de5','#4a1f7a',1);ctx.globalAlpha=1}
   for(const w of warns)drawWarn(w,t);
@@ -970,7 +986,7 @@ crop.addEventListener('pointerup',()=>{drg=null});
 el('use').onclick=()=>{const c=document.createElement('canvas');c.width=180;c.height=240;const g=c.getContext('2d'),k=280/Math.min(src.width,src.height)*zs;g.beginPath();g.ellipse(90,120,90,120,0,0,6.28);g.clip();g.drawImage(src,140+zx-src.width*k/2-50,140+zy-src.height*k/2-20,src.width*k,src.height*k);const im=new Image();im.onload=()=>{faceImg=im;if(!running)draw(0)};im.src=c.toDataURL();md.hidden=true};
 el('cancel').onclick=()=>{md.hidden=true};
 reset();draw(0);
-window.__test={get players(){return players},setNP(n){NP=n},spawnKid(){kidT=0},get kid(){return kid},get aura(){return aura},get boostT(){return boostT},get ghosts(){return ghosts},get cam(){return[camX,camY]},get browns(){return browns},get hole(){return hole},spawnHeart(){heartT=0},get heart(){return heart},get lives(){return lives},get nanas(){return nanas},get poison(){return poison},get bus(){return bus},spawnCool(){cmT=0},get spuds(){return spuds},spawnSanta(){santaT=0},get gifts(){return gifts},spawnBurger(){burgerT=0},get burger(){return burger},addPeel(x,y){peels.push({x,y,l:16,a:1})},spawnBus(y){bus={dir:1,x:-140,y,warn:0,t:0}},addSpud(x,y){spuds.push({x,y,t:1,fuse:99})},get P(){return P},get mk(){return mk},set si(v){si=v},buildStage,get phase(){return phase},set phase(v){phase=v}};
+window.__test={get tinies(){return tinies},get players(){return players},setNP(n){NP=n},spawnKid(){kidT=0},get kid(){return kid},get aura(){return aura},get boostT(){return boostT},get ghosts(){return ghosts},get cam(){return[camX,camY]},get browns(){return browns},get hole(){return hole},spawnHeart(){heartT=0},get heart(){return heart},get lives(){return lives},get nanas(){return nanas},get poison(){return poison},get bus(){return bus},spawnCool(){cmT=0},get spuds(){return spuds},spawnSanta(){santaT=0},get gifts(){return gifts},spawnBurger(){burgerT=0},get burger(){return burger},addPeel(x,y){peels.push({x,y,l:16,a:1})},spawnBus(y){bus={dir:1,x:-140,y,warn:0,t:0}},addSpud(x,y){spuds.push({x,y,t:1,fuse:99})},get P(){return P},get mk(){return mk},set si(v){si=v},buildStage,get phase(){return phase},set phase(v){phase=v}};
 }
 </script>
 </body>
