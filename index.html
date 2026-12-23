@@ -59,14 +59,20 @@ button.sm{font-size:17px;padding:8px 18px}
 .card input[type=range]{width:60%;height:44px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .small{font-size:13px;margin-top:12px!important}
+.hud button{font-size:15px;padding:6px 14px;min-height:36px}
+.box:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:#000;display:flex;align-items:center;justify-content:center}
+.box:fullscreen canvas{width:min(100vw,160vh);height:min(100vh,62.5vw)}
+.box:fullscreen .over{inset:auto;width:min(100vw,160vh);height:min(100vh,62.5vw)}
+#fsx{position:absolute;top:10px;right:10px;z-index:5;font-size:14px;padding:6px 12px;min-height:34px;background:rgba(0,0,0,.55);box-shadow:none;display:none}.box:fullscreen #fsx{display:block}
 </style>
 <main>
 <header>
   <div><h1>Mega Worm</h1><p>One hungry worm. Four worlds full of snacks.</p></div>
-  <div class="hud"><span id="st">Stage 1: The Jungle</span><span id="lv">♥ 0</span><span id="sc">Score 0</span><span id="hs">Best 0</span></div>
+  <div class="hud"><span id="st">Stage 1: The Jungle</span><span id="lv">♥ 0</span><span id="sc">Score 0</span><span id="hs">Best 0</span><button class="sm" type="button" id="fsb" aria-label="Fullscreen">Fullscreen</button></div>
 </header>
 <div class="box" id="box">
   <canvas id="c"></canvas>
+  <button type="button" id="fsx" aria-label="Exit fullscreen">Exit fullscreen</button>
   <div class="over" id="ov">
     <div>
       <h2 id="ot">Mega Worm</h2>
@@ -81,6 +87,7 @@ button.sm{font-size:17px;padding:8px 18px}
 <div class="how">
   <span><b>Move:</b> arrow keys / WASD, or drag with mouse or finger. <b>Multiplayer:</b> pick 2 or 3 players on the start screen (P1 WASD, P2 arrows, P3 mouse/touchpad)</span>
   <span><b>Dash:</b> Space or double-tap (HUSS!)</span>
+  <span><b>Fullscreen:</b> the Fullscreen button or press F</span>
   <span><b>Get too big</b> and the screen starts cracking!</span>
   <span><b>Hearts:</b> one per world, gone in 5 seconds. Hold 1 extra life (Loser mode: stack as many as you want; SUPER DUPER INSANE: none)</span>
   <span><b>Brown bananas (SUPER DUPER INSANE):</b> rotten, can't be eaten. If the bus hits one it spins out and explodes</span>
@@ -169,6 +176,9 @@ function end(why){if(lives>0){lives--;P.inv=Math.max(P.inv,3);P.ghost=3;bus=null
 {const pb=[...document.querySelectorAll('#pcount button')],hints=['Arrows or WASD or mouse/touchpad to move. Space or double-click to dash.','P1 (pink): WASD + Space to dash · P2 (green): Arrow keys + Enter to dash','P1 (pink): WASD + Space · P2 (green): Arrows + Enter · P3 (blue): mouse/touchpad, double-click to dash'];
   const setNP=n=>{NP=n;try{localStorage.setItem('wormPlayers',n)}catch(e){}pb.forEach(b=>b.classList.toggle('on',+b.dataset.n===n));el('phint').textContent=hints[n-1]};
   pb.forEach(b=>b.onclick=()=>setNP(+b.dataset.n));let sv=1;try{sv=+localStorage.getItem('wormPlayers')||1}catch(e){}setNP(Math.min(3,Math.max(1,sv)))}
+const toggleFS=()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=box.requestFullscreen?box.requestFullscreen():box.webkitRequestFullscreen&&box.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+el('fsb').onclick=toggleFS;el('fsx').onclick=toggleFS;
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')toggleFS()});
 const pick=function(i,g,l){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume()}catch(e){}INS=i;GRAD=g;LOSE=l;SDI=!!arguments[3];OW=!!arguments[4];SCH=!!arguments[5];EV=SDI?2:1;PTS=SDI?.5:1;SPUD_R=SDI?165:110;BOOM_R=SDI?240:160;loadBest();start()};const MODES=[['normal','Normal','#7a4a1e','Just you and the animals. Grow, dig, tunnel.','Easy',[0,0,0]],['gradual','Gradual','#2b9e5a','Animals and bananas, and every new level adds one or two crazy things.','Medium',[0,1,0]],['insane','INSANE','#d63a86','Everything at once: bananas, fart potatoes, the bus, Santa, the burger, the cool monkey.','Hard',[1,0,0]],['sdi','SUPER DUPER INSANE','#7a0f3a','No hearts, rotten bananas, twice the chaos, bigger booms, half points.','Extreme',[0,0,0,1]],['loser','Loser','#6b6b6b','Every animal is smaller than you... except the school bus. Don\'t get too big.','Easy?',[0,0,1]],['open','Open World','#2b6fd6','Just you, the dig hole and one potato. Don\'t touch the potato.','Chill',[0,0,0,0,1]],['school','School','#c9851a','A huge dark maze of lockers. Creepy faces wait in the halls and chase you if you get close (dash to HUSS right through them). Find the exit fast for more points.','Hard',[0,0,0,0,0,1]]];
 go.innerHTML=MODES.map(([k,n,c,d,lv])=>`<div class="mcard" data-k="${k}" style="--c:${c}"><b>${n}</b><span>${d}</span><i>Difficulty: ${lv}</i><button type="button">Play</button></div>`).join('');
 mdots.innerHTML=MODES.map(()=>'<i></i>').join('');
@@ -923,6 +933,7 @@ function drawW(t){
   ctx.fillStyle=q.dead?'#555':q.dash>=1?'#ffd447':q.cols[0];ctx.beginPath();ctx.roundRect(19,yy+3,154*(q.dead?1:q.dash),12,6);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='800 12px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText(players.length>1?('P'+(i+1)+(q.dead?' OUT':' DASH')):'DASH',184,yy+14)});
   if(boostT>0){ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.roundRect(W/2-90,10,180,30,15);ctx.fill();ctx.fillStyle='#ffd447';ctx.font='400 18px "Lilita One",sans-serif';ctx.textAlign='center';ctx.fillText('x2 POINTS '+Math.ceil(boostT)+'s',W/2,31)}
+  if(document.fullscreenElement||document.webkitFullscreenElement){const tx=stEl.textContent+'  ·  Score '+score+'  ·  ♥ '+lives;ctx.font='400 17px "Lilita One",sans-serif';const tw=ctx.measureText(tx).width;ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.roundRect(12,10,tw+24,30,15);ctx.fill();ctx.fillStyle='#fff8e6';ctx.textAlign='left';ctx.fillText(tx,24,31)}
   const PR=Math.max(...live().map(q=>q.r),16),gp=OW||SCH?1:Math.min(1,(PR-16)/(GOAL-16));
   ctx.fillStyle='rgba(40,20,6,.7)';ctx.beginPath();ctx.roundRect(W-176,H-34,160,18,9);ctx.fill();
   ctx.fillStyle=gp>=1?'#8ee04a':'#a0703e';ctx.beginPath();ctx.roundRect(W-173,H-31,Math.max(6,154*gp),12,6);ctx.fill();
