@@ -260,7 +260,7 @@ const home=el('home');let homeT0=performance.now();
 const showHome=()=>{home.hidden=false;ov.hidden=true;homeT0=performance.now();requestAnimationFrame(homeLoop)};
 const showModes=()=>{home.hidden=true;ot.textContent='Choose a mode';om.textContent='Eat smaller animals, dodge bigger ones, then dig into the hole to tunnel to the next world. Slide to pick a mode:';ov.hidden=false;requestAnimationFrame(()=>{toMode(mi,false);markMode()});go.focus()};
 function homeLoop(now){if(home.hidden||running)return;const t=(now-homeT0)/1000;P.x=W/2+Math.cos(t*.7)*300;P.y=H/2+60+Math.sin(t*1.4)*130;P.vx=-Math.sin(t*.7)*210;P.vy=Math.cos(t*1.4)*180;const h=P.trail[0];if(Math.hypot(P.x-h.x,P.y-h.y)>2){P.trail.unshift({x:P.x,y:P.y});if(P.trail.length>600)P.trail.pop()}draw(now/1000);requestAnimationFrame(homeLoop)}
-const WSKINS=[{id:'classic',n:'Classic',c:PCOL[0].slice()},{id:'gold',n:'Golden',c:['#ffd447','#e8b020','#8a6210'],code:'GOLDWORM'},{id:'lava',n:'Lava',c:['#ff8a3a','#e8344e','#6a1208'],code:'LAVAWORM'},{id:'mint',n:'Mint',c:['#9af0d0','#4fd1a5','#1f6a52'],code:'MINTWORM'},{id:'pixel',n:'Pixel',c:['#c890ff','#2f8fd8','#1d1440']}];
+const WSKINS=[{id:'classic',n:'Classic',c:PCOL[0].slice()},{id:'gold',n:'Golden',c:['#ffd447','#e8b020','#8a6210'],code:'RW7WZ9R3'},{id:'lava',n:'Lava',c:['#ff8a3a','#e8344e','#6a1208'],code:'AN75AD8Y'},{id:'mint',n:'Mint',c:['#9af0d0','#4fd1a5','#1f6a52'],code:'ZKV7B32F'},{id:'pixel',n:'Pixel',c:['#c890ff','#2f8fd8','#1d1440']}];
 let wOwned=['classic'],wSkin='classic';try{wOwned=JSON.parse(localStorage.getItem('wormSkins')||'["classic"]');wSkin=localStorage.getItem('wormSkin')||'classic'}catch(e){}
 function applySkin(){const k=WSKINS.find(x=>x.id===wSkin&&wOwned.includes(x.id))||WSKINS[0];wSkin=k.id;PCOL[0].splice(0,3,...k.c);el('hskin').textContent='Skin: '+k.n;el('hskin').hidden=wOwned.length<2;try{localStorage.setItem('wormSkin',wSkin)}catch(e){}if(!running)try{draw(0)}catch(e){}}
 el('hskin').onclick=()=>{const own=WSKINS.filter(x=>wOwned.includes(x.id)),i=own.findIndex(x=>x.id===wSkin);wSkin=own[(i+1)%own.length].id;applySkin()};
@@ -268,7 +268,7 @@ el('hcode').onclick=()=>{const c=el('codep');c.hidden=!c.hidden;el('howp').hidde
 el('codein').addEventListener('keydown',e=>e.stopPropagation());
 el('codef').onsubmit=e=>{e.preventDefault();const v=el('codein').value.trim().toUpperCase().replace(/\s+/g,''),m=el('codemsg'),k=WSKINS.find(x=>x.code===v);
   if(!v){m.textContent='Type a code first.';m.style.color='#ffd447';return}
-  if(v==='SECRETWORLD'){let had=false;try{had=localStorage.getItem('wormSecret')==='1';localStorage.setItem('wormSecret','1')}catch(e){}el('hsecret').hidden=false;el('codein').value='';m.textContent=had?'The Secret World is already open.':'Secret World unlocked! Press the purple button to dig in.';m.style.color='#c890ff';return}
+  if(v==='XX8X98F5'){let had=false;try{had=localStorage.getItem('wormSecret')==='1';localStorage.setItem('wormSecret','1')}catch(e){}el('hsecret').hidden=false;el('codein').value='';m.textContent=had?'The Secret World is already open.':'Secret World unlocked! Press the purple button to dig in.';m.style.color='#c890ff';return}
   if(!k){m.textContent='Nope, that code does not work.';m.style.color='#ff7a6a';return}
   if(wOwned.includes(k.id)){m.textContent='You already have the '+k.n+' skin.';m.style.color='#ffd447';return}
   wOwned.push(k.id);try{localStorage.setItem('wormSkins',JSON.stringify(wOwned))}catch(e){}wSkin=k.id;el('codein').value='';
