@@ -34,7 +34,8 @@ canvas{display:block;width:100%;height:100%}
 .tag{font-weight:800;font-size:18px;margin:0 0 18px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #hplay{font-size:30px;padding:14px 46px;background:#ffd447;color:#1d1008;box-shadow:0 6px 0 #8a6a00}
 .howp{max-width:560px;margin:16px auto 0;background:rgba(29,16,8,.85);border:3px solid #5a3416;border-radius:16px;padding:12px 18px;text-align:left}
-.howp p{margin:6px 0;font-size:15px}.howp b{color:#ffd447}
+.howp p{margin:6px 0;font-size:15px}
+.codef{display:flex;gap:8px;margin:8px 0}.codef input{flex:1;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid #5a3416;background:#fff8e6;color:#3a2410;text-transform:uppercase}.codef button{min-height:40px;padding:6px 16px}#codemsg{font-weight:700;min-height:1.2em}.howp b{color:#ffd447}
 @media(max-width:640px){.home{padding:6px}.logo{font-size:44px;margin-bottom:4px}.tag{display:none}.home .row{gap:6px}.home button{font-size:13px;padding:6px 10px;min-height:34px}#hplay{font-size:18px;padding:6px 20px}.howp{margin-top:8px;padding:8px 10px}.howp p{font-size:12px}}
 .over h2{font:400 clamp(30px,6vw,56px)/1 "Lilita One",sans-serif;margin:0 0 8px;color:#ffd447;text-shadow:0 4px 0 #5a3416}
 .over p{margin:0 auto 14px;max-width:46ch}
@@ -86,7 +87,8 @@ button.sm{font-size:17px;padding:8px 18px}
     <div>
       <h2 class="logo">MEGA<br>WORM</h2>
       <p class="tag">One hungry worm. Five worlds. Way too many school buses.</p>
-      <div class="row"><button type="button" id="hplay">PLAY</button><button type="button" class="ghost" id="hhow">How to play</button><button type="button" class="ghost" id="hface">Add your face</button></div>
+      <div class="row"><button type="button" id="hplay">PLAY</button><button type="button" class="ghost" id="hhow">How to play</button><button type="button" class="ghost" id="hface">Add your face</button><button type="button" class="ghost" id="hskin">Skin: Classic</button><button type="button" class="ghost" id="hcode">Codes</button></div>
+      <div class="howp" id="codep" hidden><p><b>Got a code?</b> Type it in to unlock a worm skin.</p><form id="codef" class="codef"><input id="codein" maxlength="20" placeholder="ENTER CODE" autocomplete="off" spellcheck="false"><button type="submit">Redeem</button></form><p id="codemsg"></p></div>
       <div class="howp" id="howp" hidden>
         <p><b>Move:</b> WASD, arrow keys, or mouse/touchpad. <b>Dash (HUSS!):</b> Space or double-click.</p>
         <p><b>Eat</b> animals smaller than you to grow. <b>Run</b> from ones with a red <b>!</b> over them, because they're bigger than you.</p>
@@ -256,6 +258,19 @@ const home=el('home');let homeT0=performance.now();
 const showHome=()=>{home.hidden=false;ov.hidden=true;homeT0=performance.now();requestAnimationFrame(homeLoop)};
 const showModes=()=>{home.hidden=true;ot.textContent='Choose a mode';om.textContent='Eat smaller animals, dodge bigger ones, then dig into the hole to tunnel to the next world. Slide to pick a mode:';ov.hidden=false;requestAnimationFrame(()=>{toMode(mi,false);markMode()});go.focus()};
 function homeLoop(now){if(home.hidden||running)return;const t=(now-homeT0)/1000;P.x=W/2+Math.cos(t*.7)*300;P.y=H/2+60+Math.sin(t*1.4)*130;P.vx=-Math.sin(t*.7)*210;P.vy=Math.cos(t*1.4)*180;const h=P.trail[0];if(Math.hypot(P.x-h.x,P.y-h.y)>2){P.trail.unshift({x:P.x,y:P.y});if(P.trail.length>600)P.trail.pop()}draw(now/1000);requestAnimationFrame(homeLoop)}
+const WSKINS=[{id:'classic',n:'Classic',c:PCOL[0].slice()},{id:'gold',n:'Golden',c:['#ffd447','#e8b020','#8a6210'],code:'GOLDWORM'},{id:'lava',n:'Lava',c:['#ff8a3a','#e8344e','#6a1208'],code:'LAVAWORM'}];
+let wOwned=['classic'],wSkin='classic';try{wOwned=JSON.parse(localStorage.getItem('wormSkins')||'["classic"]');wSkin=localStorage.getItem('wormSkin')||'classic'}catch(e){}
+function applySkin(){const k=WSKINS.find(x=>x.id===wSkin&&wOwned.includes(x.id))||WSKINS[0];wSkin=k.id;PCOL[0].splice(0,3,...k.c);el('hskin').textContent='Skin: '+k.n;el('hskin').hidden=wOwned.length<2;try{localStorage.setItem('wormSkin',wSkin)}catch(e){}if(!running)try{draw(0)}catch(e){}}
+el('hskin').onclick=()=>{const own=WSKINS.filter(x=>wOwned.includes(x.id)),i=own.findIndex(x=>x.id===wSkin);wSkin=own[(i+1)%own.length].id;applySkin()};
+el('hcode').onclick=()=>{const c=el('codep');c.hidden=!c.hidden;el('howp').hidden=true;if(!c.hidden)el('codein').focus()};
+el('codein').addEventListener('keydown',e=>e.stopPropagation());
+el('codef').onsubmit=e=>{e.preventDefault();const v=el('codein').value.trim().toUpperCase().replace(/\s+/g,''),m=el('codemsg'),k=WSKINS.find(x=>x.code===v);
+  if(!v){m.textContent='Type a code first.';m.style.color='#ffd447';return}
+  if(!k){m.textContent='Nope, that code does not work.';m.style.color='#ff7a6a';return}
+  if(wOwned.includes(k.id)){m.textContent='You already have the '+k.n+' skin.';m.style.color='#ffd447';return}
+  wOwned.push(k.id);try{localStorage.setItem('wormSkins',JSON.stringify(wOwned))}catch(e){}wSkin=k.id;el('codein').value='';
+  m.textContent='Unlocked the '+k.n+' worm skin! You are wearing it now.';m.style.color='#8fe86a';applySkin()};
+applySkin();
 el('hplay').onclick=showModes;el('hhow').onclick=()=>{const hp=el('howp');hp.hidden=!hp.hidden};el('hface').onclick=()=>el('file').click();el('tohome').onclick=showHome;
 addEventListener('keydown',e=>{if(!home.hidden&&!running&&e.key==='Enter'){e.preventDefault();showModes()}});
 addEventListener('keydown',e=>{if(ov.hidden||running)return;if(e.key==='ArrowLeft'){toMode(mi-1);e.preventDefault()}else if(e.key==='ArrowRight'){toMode(mi+1);e.preventDefault()}else if(e.key==='Enter'){playMode(cards[mi].dataset.k);e.preventDefault()}});
