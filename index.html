@@ -87,8 +87,8 @@ button.sm{font-size:17px;padding:8px 18px}
     <div>
       <h2 class="logo">MEGA<br>WORM</h2>
       <p class="tag">One hungry worm. Five worlds. Way too many school buses.</p>
-      <div class="row"><button type="button" id="hplay">PLAY</button><button type="button" class="ghost" id="hhow">How to play</button><button type="button" class="ghost" id="hface">Add your face</button><button type="button" class="ghost" id="hskin">Skin: Classic</button><button type="button" class="ghost" id="hcode">Codes</button></div>
-      <div class="howp" id="codep" hidden><p><b>Got a code?</b> Type it in to unlock a worm skin.</p><form id="codef" class="codef"><input id="codein" maxlength="20" placeholder="ENTER CODE" autocomplete="off" spellcheck="false"><button type="submit">Redeem</button></form><p id="codemsg"></p></div>
+      <div class="row"><button type="button" id="hplay">PLAY</button><button type="button" class="ghost" id="hhow">How to play</button><button type="button" class="ghost" id="hface">Add your face</button><button type="button" class="ghost" id="hskin">Skin: Classic</button><button type="button" class="ghost" id="hcode">Codes</button><button type="button" id="hsecret" hidden style="background:#b46bff;color:#fff">★ Secret World</button></div>
+      <div class="howp" id="codep" hidden><p><b>Got a code?</b> Type it in to unlock worm skins and secrets.</p><form id="codef" class="codef"><input id="codein" maxlength="20" placeholder="ENTER CODE" autocomplete="off" spellcheck="false"><button type="submit">Redeem</button></form><p id="codemsg"></p></div>
       <div class="howp" id="howp" hidden>
         <p><b>Move:</b> WASD, arrow keys, or mouse/touchpad. <b>Dash (HUSS!):</b> Space or double-click.</p>
         <p><b>Eat</b> animals smaller than you to grow. <b>Run</b> from ones with a red <b>!</b> over them, because they're bigger than you.</p>
@@ -168,7 +168,7 @@ const modeName0=()=>CWM?'CRAZY WAVE':BBM?'Banana Bus':SCH?'School':SDI?'SUPER DU
 const scEl=el('sc'),stEl=el('st'),hsEl=el('hs');
 const W=1000,H=625,GOAL=50,BW=180,BH=72;let SPUD_R=110,BOOM_R=160,EV=1,PTS=1;cv.width=W;cv.height=H;
 let faceImg=new Image();faceImg.onload=()=>{if(!running)draw(0)};faceImg.src=FACE_SRC;
-let best=0;const bestKey0=()=>CWM?'wormBestCrazy':BBM?'wormBestBananaBus':SCH?'wormBestSchool':OW?'wormBestOpen':SDI?'wormBestSDI':INS?'wormBestInsane':GRAD?'wormBestGradual':LOSE?'wormBestLoser':'wormBest';
+let best=0;const bestKey0=()=>SECW?'wormBestSecret':CWM?'wormBestCrazy':BBM?'wormBestBananaBus':SCH?'wormBestSchool':OW?'wormBestOpen':SDI?'wormBestSDI':INS?'wormBestInsane':GRAD?'wormBestGradual':LOSE?'wormBestLoser':'wormBest';
 const modeName=()=>(SPECIAL?'Special ':'')+(OW?'Open World ':'')+modeName0(),bestKey=()=>bestKey0()+(OW?'_ow':'')+(SPECIAL?'_sp':'');
 function loadBest(){best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}hsEl.textContent=(modeName()?modeName()+' best ':'Best ')+best}loadBest();
 const STAGES=[
@@ -185,8 +185,8 @@ const PAL={
   alien:[['#7ed957','#c9f7a8'],['#9b5de5','#d9c2ff'],['#5ec8e5','#c8f2ff']]};
 const TYPES=Object.keys(PAL);
 let audioCtx=null,shards=null,snap=null,scared=false,cracks=null,lives=0,heart=null,heartT=10,heartDone=false,warns=[],cm=null,cmT=22,nuts=[],santa=null,santaT=18,gifts=[],burger=null,burgerT=12,peels=[],peelT=5,bus=null,busT=10,pork=[],booms=[],spuds=[],clouds=[],spudT=5,P,mk,fx,nanas,poison,score,running=false,last=0,shake=0,keys={},ptr=null,spawnT=0,nanaT=8,poisonT=4,si=0,hole=null,phase='play',phT=0,field;
-const SCHOOL_ST={name:'The School',animal:'monkey',ground:'school'};
-function stage(){return SCH?SCHOOL_ST:STAGES[si%STAGES.length]}
+const SCHOOL_ST={name:'The School',animal:'monkey',ground:'school'},SECRET_ST={name:'The Pixel Pantry',animal:'monkey',ground:'pantry'};let SECW=false;
+function stage(){return SCH?SCHOOL_ST:SECW?SECRET_ST:STAGES[si%STAGES.length]}
 function freshWorm(x,y){P={x,y,r:22,vx:0,vy:0,ghost:0,slip:0,spin:0,sa:0,scx:0,scy:0,chomp:0,dash:1,dashT:0,inv:0,trail:[]};for(let i=0;i<200;i++)P.trail.push({x:x-i*2,y})}
 const kidOK=()=>!SCH&&!LOSE&&!BBM,kidDelay=()=>(INS||SDI)?10+Math.random()*18:20+Math.random()*30;
 function buildStage(){usedWaves=[];waveN=1;wavePh='intro';waveT=2.5;waveType='';rains=[];snake=null;kid=null;aura=null;kidT=kidDelay();WW=SCH?2000:W;WH=SCH?1250:H;fieldOX=0;fieldOY=0;stageTime=0;ghosts=[];if(SCH){makeMaze();players.forEach((q,i)=>{q.x=CW/2+i*18;q.y=CH/2+i*14;q.trail=[];for(let k=0;k<200;k++)q.trail.push({x:q.x,y:q.y-k*.5})})}
@@ -222,7 +222,7 @@ function segs(){return 6+Math.floor((P.r-16)/4)}
 function spawn(init){
   const big=!LOSE&&Math.random()<.25+Math.min(.2,si*.05);
   let r=big?P.r*(1.15+Math.random()*.8):Math.max(10,P.r*(.45+Math.random()*.45));r=Math.min(r,95);
-  const main=stage().animal;let type=main;if(SCH)type=TYPES[Math.random()*TYPES.length|0];
+  const main=stage().animal;let type=main;if(SCH||SECW)type=TYPES[Math.random()*TYPES.length|0];
   if((P.r>34||si>0)&&Math.random()<.35)type=TYPES[Math.random()*TYPES.length|0];
   let x,y,tries=0;
   do{if(SCH){[x,y]=cellXY();r=Math.min(r,34)}else{x=50+Math.random()*(W-100);y=60+Math.random()*(H-120)}tries++}while(Math.hypot(x-P.x,y-P.y)<(SCH?260:220)&&tries<30);
@@ -248,7 +248,7 @@ const pick=function(i,g,l){try{audioCtx=audioCtx||new (window.AudioContext||wind
 go.innerHTML=MODES.map(([k,n,c,d,lv])=>`<div class="mcard" data-k="${k}" style="--c:${c}"><b>${n}</b><span>${d}</span><i>Difficulty: ${lv}</i><button type="button">Play</button></div>`).join('');
 mdots.innerHTML=MODES.map(()=>'<i></i>').join('');
 const cards=[...go.querySelectorAll('.mcard')];let mi=0;
-const playMode=k=>{const m=MODES.find(q=>q[0]===k);try{localStorage.setItem('wormMode',k)}catch(e){}pick(...m[5].map(Boolean))};
+const playMode=(k,sec)=>{SECW=!!sec;const m=MODES.find(q=>q[0]===k);try{localStorage.setItem('wormMode',k)}catch(e){}pick(...m[5].map(Boolean))};
 const toMode=(i,smooth)=>{mi=Math.max(0,Math.min(cards.length-1,i));cards[mi].scrollIntoView({behavior:smooth===false?'auto':'smooth',block:'nearest',inline:'center'})};
 const markMode=()=>{if(!go.offsetParent)return;const r=go.getBoundingClientRect(),cx=r.left+r.width/2;let bi=0,bd=1e9;cards.forEach((c,i)=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-cx);if(d<bd){bd=d;bi=i}});mi=bi;cards.forEach((c,i)=>c.classList.toggle('on',i===mi));[...mdots.children].forEach((d,i)=>d.classList.toggle('on',i===mi))};
 go.addEventListener('scroll',()=>requestAnimationFrame(markMode));
@@ -258,7 +258,7 @@ const home=el('home');let homeT0=performance.now();
 const showHome=()=>{home.hidden=false;ov.hidden=true;homeT0=performance.now();requestAnimationFrame(homeLoop)};
 const showModes=()=>{home.hidden=true;ot.textContent='Choose a mode';om.textContent='Eat smaller animals, dodge bigger ones, then dig into the hole to tunnel to the next world. Slide to pick a mode:';ov.hidden=false;requestAnimationFrame(()=>{toMode(mi,false);markMode()});go.focus()};
 function homeLoop(now){if(home.hidden||running)return;const t=(now-homeT0)/1000;P.x=W/2+Math.cos(t*.7)*300;P.y=H/2+60+Math.sin(t*1.4)*130;P.vx=-Math.sin(t*.7)*210;P.vy=Math.cos(t*1.4)*180;const h=P.trail[0];if(Math.hypot(P.x-h.x,P.y-h.y)>2){P.trail.unshift({x:P.x,y:P.y});if(P.trail.length>600)P.trail.pop()}draw(now/1000);requestAnimationFrame(homeLoop)}
-const WSKINS=[{id:'classic',n:'Classic',c:PCOL[0].slice()},{id:'gold',n:'Golden',c:['#ffd447','#e8b020','#8a6210'],code:'GOLDWORM'},{id:'lava',n:'Lava',c:['#ff8a3a','#e8344e','#6a1208'],code:'LAVAWORM'}];
+const WSKINS=[{id:'classic',n:'Classic',c:PCOL[0].slice()},{id:'gold',n:'Golden',c:['#ffd447','#e8b020','#8a6210'],code:'GOLDWORM'},{id:'lava',n:'Lava',c:['#ff8a3a','#e8344e','#6a1208'],code:'LAVAWORM'},{id:'mint',n:'Mint',c:['#9af0d0','#4fd1a5','#1f6a52'],code:'MINTWORM'},{id:'pixel',n:'Pixel',c:['#c890ff','#2f8fd8','#1d1440']}];
 let wOwned=['classic'],wSkin='classic';try{wOwned=JSON.parse(localStorage.getItem('wormSkins')||'["classic"]');wSkin=localStorage.getItem('wormSkin')||'classic'}catch(e){}
 function applySkin(){const k=WSKINS.find(x=>x.id===wSkin&&wOwned.includes(x.id))||WSKINS[0];wSkin=k.id;PCOL[0].splice(0,3,...k.c);el('hskin').textContent='Skin: '+k.n;el('hskin').hidden=wOwned.length<2;try{localStorage.setItem('wormSkin',wSkin)}catch(e){}if(!running)try{draw(0)}catch(e){}}
 el('hskin').onclick=()=>{const own=WSKINS.filter(x=>wOwned.includes(x.id)),i=own.findIndex(x=>x.id===wSkin);wSkin=own[(i+1)%own.length].id;applySkin()};
@@ -266,11 +266,14 @@ el('hcode').onclick=()=>{const c=el('codep');c.hidden=!c.hidden;el('howp').hidde
 el('codein').addEventListener('keydown',e=>e.stopPropagation());
 el('codef').onsubmit=e=>{e.preventDefault();const v=el('codein').value.trim().toUpperCase().replace(/\s+/g,''),m=el('codemsg'),k=WSKINS.find(x=>x.code===v);
   if(!v){m.textContent='Type a code first.';m.style.color='#ffd447';return}
+  if(v==='SECRETWORLD'){let had=false;try{had=localStorage.getItem('wormSecret')==='1';localStorage.setItem('wormSecret','1')}catch(e){}el('hsecret').hidden=false;el('codein').value='';m.textContent=had?'The Secret World is already open.':'Secret World unlocked! Press the purple button to dig in.';m.style.color='#c890ff';return}
   if(!k){m.textContent='Nope, that code does not work.';m.style.color='#ff7a6a';return}
   if(wOwned.includes(k.id)){m.textContent='You already have the '+k.n+' skin.';m.style.color='#ffd447';return}
   wOwned.push(k.id);try{localStorage.setItem('wormSkins',JSON.stringify(wOwned))}catch(e){}wSkin=k.id;el('codein').value='';
   m.textContent='Unlocked the '+k.n+' worm skin! You are wearing it now.';m.style.color='#8fe86a';applySkin()};
 applySkin();
+try{el('hsecret').hidden=localStorage.getItem('wormSecret')!=='1'}catch(e){}
+el('hsecret').onclick=()=>{el('codep').hidden=true;el('home').hidden=true;playMode('normal',true)};
 el('hplay').onclick=showModes;el('hhow').onclick=()=>{const hp=el('howp');hp.hidden=!hp.hidden};el('hface').onclick=()=>el('file').click();el('tohome').onclick=showHome;
 addEventListener('keydown',e=>{if(!home.hidden&&!running&&e.key==='Enter'){e.preventDefault();showModes()}});
 addEventListener('keydown',e=>{if(ov.hidden||running)return;if(e.key==='ArrowLeft'){toMode(mi-1);e.preventDefault()}else if(e.key==='ArrowRight'){toMode(mi+1);e.preventDefault()}else if(e.key==='Enter'){playMode(cards[mi].dataset.k);e.preventDefault()}});
@@ -776,7 +779,7 @@ function digStep(dt){
   for(const a of mk){a.t+=dt}
   if(phT>1.6){phase='tunnel';phT=0}
 }
-function tunnelStep(dt){phT+=dt;if(phT>2.4){si++;phase='play';fx=[];spawnPlayers();buildStage();if(GRAD){const left=Object.keys(FEATS).filter(f=>!feats.has(f)).sort(()=>Math.random()-.5),add=left.slice(0,1+(Math.random()<.5?1:0));add.forEach(f=>feats.add(f));if(add.length)fx.push({x:W/2,y:H/2+60,vx:0,vy:-12,l:3.5,txt:'NEW: '+add.map(f=>FEATS[f]).join(' + ')+'!',big:1,tc:'#ff9ad0'})}burst(W/2,H/2,'#8a5a2b',30,'STAGE '+(si+1)+': '+stage().name.toUpperCase()+'!');upd()}}
+function tunnelStep(dt){phT+=dt;if(phT>2.4){if(SECW&&!wOwned.includes('pixel')){wOwned.push('pixel');try{localStorage.setItem('wormSkins',JSON.stringify(wOwned))}catch(e){}applySkin();var pxMsg=1}si++;phase='play';fx=[];spawnPlayers();buildStage();if(pxMsg)fx.push({x:W/2,y:H/2-60,vx:0,vy:-12,l:4,txt:'PIXEL SKIN UNLOCKED!',big:1,tc:'#c890ff'});if(GRAD){const left=Object.keys(FEATS).filter(f=>!feats.has(f)).sort(()=>Math.random()-.5),add=left.slice(0,1+(Math.random()<.5?1:0));add.forEach(f=>feats.add(f));if(add.length)fx.push({x:W/2,y:H/2+60,vx:0,vy:-12,l:3.5,txt:'NEW: '+add.map(f=>FEATS[f]).join(' + ')+'!',big:1,tc:'#ff9ad0'})}burst(W/2,H/2,'#8a5a2b',30,'STAGE '+(si+1)+': '+stage().name.toUpperCase()+'!');upd()}}
 
 // ---------- ground ----------
 function makeLoopField(kind){const FW=2000,FH=1250,src=makeField(kind),c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');
@@ -796,6 +799,12 @@ function makeField(kind){
   const mushroom=(x,y,s)=>{g.fillStyle='#f4ead8';g.fillRect(x-s*.25,y-s*.6,s*.5,s*.7);g.fillStyle='#d6322e';g.beginPath();g.ellipse(x,y-s*.6,s*.7,s*.45,0,Math.PI,6.28);g.fill();g.fillStyle='#fff';[[-.35,-.8],[.2,-.9],[.4,-.7]].forEach(([a,b])=>{g.beginPath();g.arc(x+a*s,y+b*s,s*.1,0,6.28);g.fill()})};
   const clover=(x,y)=>{g.fillStyle='#3f8f34';for(let k=0;k<3;k++){g.beginPath();g.arc(x+Math.cos(k*2.09)*4,y+Math.sin(k*2.09)*4,4,0,6.28);g.fill()}};
   const leaf=(x,y,s,a,col)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.beginPath();g.ellipse(0,0,s,s*.35,0,0,6.28);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.stroke();for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(k*s*.25,0);g.lineTo(k*s*.25+s*.12,-s*.28);g.moveTo(k*s*.25,0);g.lineTo(k*s*.25+s*.12,s*.28);g.stroke()}g.restore()};
+  if(kind==='pantry'){const C=['#e8344e','#2f8fd8','#ffd447','#4caf50','#b46bff','#ff7a2a','#ff8ad8','#ffffff'];
+    for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){g.fillStyle=((x+y)/32)%2?'#2a1d4a':'#241840';g.fillRect(x,y,32,32)}
+    g.fillStyle='rgba(255,255,255,.04)';for(let y=0;y<H;y+=32)g.fillRect(0,y,W,2);
+    for(let i=0;i<220;i++){const s=[6,8,10,14][R()*4|0],x=(R()*W/2|0)*2,y=(R()*H/2|0)*2,col=C[R()*C.length|0];g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+3,y+3,s,s);g.fillStyle=col;g.fillRect(x,y,s,s);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x,y,Math.max(2,s/3),Math.max(2,s/3))}
+    for(let i=0;i<18;i++){const x=R()*W,y=R()*H,w=rnd(60,140);g.fillStyle='rgba(255,212,71,.10)';g.fillRect(x,y,w,8);g.fillStyle='rgba(255,212,71,.22)';g.fillRect(x,y,w,2)}
+    return c}
   if(kind==='school'){const FW=c.width,FH=c.height;
     for(let y=0;y<FH;y+=40)for(let x=0;x<FW;x+=40){g.fillStyle=((x+y)/40)%2?'#e9e2d0':'#d9d0bb';g.fillRect(x,y,40,40)}
     g.strokeStyle='rgba(120,110,90,.25)';g.lineWidth=1;for(let x=0;x<=FW;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,FH);g.stroke()}for(let y=0;y<=FH;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(FW,y);g.stroke()}
@@ -1427,7 +1436,7 @@ function drawTunnel(t){
   g.fillStyle='#d39f88';g.strokeStyle='#8a5a44';g.lineWidth=4;for(let k=5;k>0;k--){g.beginPath();g.arc(wx-k*30,wy+Math.sin(t*10-k)*6,28,0,6.28);g.fill();g.stroke()}
   if(faceImg.naturalWidth)g.drawImage(faceImg,wx-hw/2,wy-hh/2,hw,hh);
   g.font='400 44px "Lilita One",sans-serif';g.textAlign='center';g.fillStyle='#ffd447';g.strokeStyle='#1d1008';g.lineWidth=8;
-  const nx=SCH?'Hallway '+(si+2):STAGES[(si+1)%STAGES.length].name;
+  const nx=SCH?'Hallway '+(si+2):SECW?'deeper into the Pantry':STAGES[(si+1)%STAGES.length].name;
   g.strokeText('Digging to '+nx+'...',W/2,90);g.fillText('Digging to '+nx+'...',W/2,90);
   g.font='400 26px "Lilita One",sans-serif';g.strokeText('Stage '+(si+2),W/2,130);g.fillText('Stage '+(si+2),W/2,130);
 }
