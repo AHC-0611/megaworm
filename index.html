@@ -320,7 +320,7 @@ function step(dt,wd){
     if(bus&&bus.spinT==null&&!bus.missile)for(const f of browns)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;bus.mini=false;shake=10;burst(f.x,f.y,'#7a4a1e',18,'UH OH... SPINNING!','#e0b98a');break}
     if(bus&&bus.spinT==null&&!bus.missile)for(const f of nanas)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;shake=10;burst(f.x,f.y,'#ffd447',18,'UH OH... SPINNING!','#ffe36b');break}
     if(bus){for(const d of mk)if(!d.dead&&hit(d.x,d.y,d.r*.7)){d.dead=1;porkify(d,'SALTED PORK!')}if(kid&&hit(kid.x,kid.y,14))killKid();
-      if(!(P.ghost>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);if(bus.missile){busBoom(bus.x,bus.y);if(!P.micro)startMicro(P);return}const why=bus.mini?'A mini bus flattened you':'A school bus flattened you';return end(why)}
+      if(!(P.ghost>0)&&!(P.inv>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);if(bus.missile){busBoom(bus.x,bus.y);if(!P.micro)startMicro(P);return}const why=bus.mini?'A mini bus flattened you':'A school bus flattened you';return end(why)}
       if(!bus.mini&&!bus.missile&&(bus.x<-260||bus.x>W+260)){bus=null;busT=10+Math.random()*10}}}}}
   if(!bus)bb.dead=true}bus=null;buses=buses.filter(b=>!b.dead);if(BBM)busT=Math.min(busT,1.4);
   for(const p of pork){p.l-=wd;if(Math.hypot(p.x-P.x,p.y-P.y)<P.r+16){p.l=0;const pts=Math.max(1,Math.round(p.r*(1+si*.25)*PTS*(boostT>0?2:1)));score+=pts;P.r=Math.min(85,Math.sqrt(P.r*P.r+p.r*p.r*.3));P.chomp=1;burst(p.x,p.y,'#f2b8a0',10,'+'+pts+' SALTY!');upd()}}
@@ -1004,7 +1004,7 @@ function drawClouds(t){for(const c of clouds){const a=Math.min(1,c.l/1.5)*.88;fo
   ctx.fillStyle=`rgba(${k%2?'150,170,70':'120,140,55'},${a})`;ctx.beginPath();ctx.arc(x,y,c.r*.55,0,6.28);ctx.fill()}
   ctx.fillStyle=`rgba(190,205,110,${a*.6})`;ctx.beginPath();ctx.arc(c.x-c.r*.15,c.y-c.r*.15,c.r*.35,0,6.28);ctx.fill()}}
 function drawFx(){for(const f of fx){ctx.globalAlpha=Math.max(0,Math.min(1,f.l*1.5));if(f.txt){ctx.font=f.big?'400 40px "Lilita One",sans-serif':'400 24px "Lilita One",sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#3a2410';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.tc||'#ffd447';ctx.fillText(f.txt,f.x,f.y)}else{ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill()}}ctx.globalAlpha=1}
-function draw(t){const P0=P;drawW(t);P=P0}
+function draw(t){const P0=P,B0=bus;drawW(t);P=P0;bus=B0}
 function drawW(t){
   ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   if(SCH&&players.length>1){ZM=.5;camX=camY=0;ctx.scale(.5,.5)}else if(SCH){ZM=1;camX=Math.max(0,Math.min(WW-W,P.x-W/2));camY=Math.max(0,Math.min(WH-H,P.y-H/2));ctx.translate(-camX,-camY)}else{const zt=players.length===1&&P.micro?3:1;zc+=(zt-zc)*.12;if(zc>1.01){ZM=zc;camX=Math.max(0,Math.min(W-W/zc,P.x-W/(2*zc)));camY=Math.max(0,Math.min(H-H/zc,P.y-H/(2*zc)));ctx.scale(zc,zc);ctx.translate(-camX,-camY)}else{zc=1;ZM=1;camX=camY=0}}
