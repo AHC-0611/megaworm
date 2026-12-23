@@ -112,6 +112,7 @@ button.sm{font-size:17px;padding:8px 18px}
   <span><b>Move:</b> arrow keys / WASD, or click/tap and the worm follows your mouse or finger (pressing a key turns mouse steering back off). <b>Multiplayer:</b> pick 2 or 3 players on the start screen (P1 WASD, P2 arrows, P3 mouse/touchpad)</span>
   <span><b>Dash:</b> Space or double-tap (HUSS!)</span>
   <span><b>Fullscreen:</b> the Fullscreen button or press F</span>
+  <span><b>Too small:</b> if something shrinks you when you're already as small as you can get, you die</span>
   <span><b>Get too big</b> and the screen starts cracking!</span>
   <span><b>Hearts:</b> one per world, gone in 5 seconds. Hold 1 extra life (Loser mode: stack as many as you want; SUPER DUPER INSANE: none)</span>
   <span><b>Brown bananas (SUPER DUPER INSANE):</b> rotten, can't be eaten. If the bus hits one it spins out and explodes</span>
@@ -197,6 +198,7 @@ function runWarn(w){const dx=fieldOX-(w.ox||0),dy=fieldOY-(w.oy||0);if(!dx&&!dy)
   const L=[mk,nanas,poison,tinies,browns,peels,molds,blacks,ghostNs,greens,pinks,greys,doubles,oranges,pork,spuds,bugs,bears],n=L.map(a=>a.length),S0=[grem,burger,kid,heart,snake];
   w.fn();L.forEach((a,i)=>{for(let j=n[i];j<a.length;j++){a[j].x+=dx;a[j].y+=dy;if(a[j].wx!=null){a[j].wx+=dx;a[j].wy+=dy}}});
   [grem,burger,kid,heart,snake].forEach((o,i)=>{if(o&&o!==S0[i]){o.x+=dx;o.y+=dy}})}
+const vis=T=>T&&T.x>-9e4;
 function nearest(o){let b=null,bd=1e9;for(const q of players)if(!q.dead&&!(q.invis>0)){const d=Math.hypot((q.rx??q.x)-o.x,(q.ry??q.y)-o.y);if(d<bd){bd=d;b=q}}if(b&&b.rx!=null)return{x:b.rx,y:b.ry,r:b.r,inv:1,vx:b.vx,vy:b.vy};return b||{x:-99999,y:-99999,r:1,inv:0,vx:0,vy:0}}
 function spawnPlayers(){const n=NP;players=[];for(let i=0;i<n;i++){freshWorm(W/2+(i-(n-1)/2)*110,H/2);Object.assign(P,{id:i,cols:PCOL[i],ctrl:n>1?CTRL[i]:'all',face:i===0?null:HEADS[i]});players.push(P)}P=players[0]}
 function owShift(){const c=players.find(q=>!q.dead)||players[0];if(!c)return;const dx=W/2-c.x,dy=H/2-c.y;if(Math.abs(dx)<.01&&Math.abs(dy)<.01)return;fieldOX+=dx;fieldOY+=dy;
@@ -266,7 +268,7 @@ box.addEventListener('pointermove',e=>{if(ptr||(e.pointerType==='mouse'&&(mouseO
 box.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')ptr=null});
 box.addEventListener('pointerleave',()=>{ptr=null});
 box.addEventListener('dblclick',()=>{if(running)dashFor(players[players.length>2?2:0])});
-function dash(){if(P.dash>=1&&phase==='play'&&P.slip<=0&&P.pinkT>0&&!(P.air>0)){P.dash=0;P.air=.85;P.airMax=.85;fx.push({x:P.x,y:P.y-P.r*1.6,vx:0,vy:-60,l:.9,txt:'WHEEE!',tc:'#ffd6ea'});return}
+function dash(){if(P.dash>=1&&phase==='play'&&P.slip<=0&&P.pinkT>0&&!(P.air>0)){P.dash=0;P.air=P.greenT>0?1.15:.85;P.airMax=P.air;fx.push({x:P.x,y:P.y-P.r*1.6,vx:0,vy:-60,l:.9,txt:'WHEEE!',tc:'#ffd6ea'});return}
   if(P.dash>=1&&phase==='play'&&P.slip<=0){P.dash=0;P.dashT=P.greenT>0?.55:SCH?.6:.25;for(let i=0;i<8;i++)fx.push({x:P.x-P.vx*.05,y:P.y,vx:-P.vx*(.3+Math.random()*.5)+(Math.random()-.5)*60,vy:(Math.random()-.5)*80,l:.5,c:'rgba(255,255,255,.8)',r:5+Math.random()*5});fx.push({x:P.x,y:P.y-P.r*1.5,vx:0,vy:-70,l:1,txt:'HUSS!',tc:'#ffffff',big:1})}}
 function burst(x,y,col,n,txt,tc){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*180;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6+Math.random()*.4,c:col,r:3+Math.random()*4})}if(txt)fx.push({x,y,vx:0,vy:-50,l:1.1,txt,tc})}
 function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000);last=now;
@@ -293,7 +295,7 @@ function step0(dt,wd){
     P.x=Math.max(BX0+P.r,Math.min(BX1-P.r,P.scx+Math.cos(P.sa)*R));P.y=Math.max(BY0+P.r,Math.min(BY1-P.r,P.scy+Math.sin(P.sa)*R));P.vx=-Math.sin(P.sa)*200;P.vy=Math.cos(P.sa)*200;
     const h0=P.trail[0];if(Math.hypot(P.x-h0.x,P.y-h0.y)>2){P.trail.unshift({x:P.x,y:P.y});if(P.trail.length>600)P.trail.pop()}
     if(P.slip<=0){P.spin=0;burst(P.x,P.y-P.r,'#ffd447',4,'*dizzy*','#fff8e6')}}
-  else moveWorm(dt,ax,ay,(P.ship>0?2.4:P.air>0?1.7:P.dashT>0?(P.greenT>0?4.4:2.6):1)*(P.micro?1.5:1));
+  else moveWorm(dt,ax,ay,(P.ship>0?2.4:P.air>0?(P.greenT>0?3.1:1.7):P.dashT>0?(P.greenT>0?4.4:2.6):1)*(P.micro?1.5:1));
   for(const bh of bholes){const r=bhR(bh),dx=bh.x-P.x,dy=bh.y-P.y,d=Math.hypot(dx,dy)||1;if(d<800){const v=Math.min(560,r*r*11/(d+40));P.x+=dx/d*v*dt;P.y+=dy/d*v*dt;const h0=P.trail[0];if(Math.hypot(P.x-h0.x,P.y-h0.y)>2)P.trail.unshift({x:P.x,y:P.y})}
     if(d<r*.55&&!(P.inv>0)&&!(P.ghost>0)&&!(P.ship>0)){burst(P.x,P.y,'#9b5de5',24,'SPAGHETTIFIED!','#d9c2ff');draw(performance.now()/1000);end('You got sucked into a black hole');return}}
   if(P.micro)P.r=Math.min(P.r,5+P.micro.got*.6);
@@ -313,18 +315,18 @@ function step0(dt,wd){
   if(kid){const k=kid;k.t+=wd;k.dirT-=wd;k.say-=wd;if(k.dirT<=0){const a=Math.random()*6.28;k.vx=Math.cos(a)*85;k.vy=Math.sin(a)*85;k.dirT=1+Math.random()*1.5}
     k.x+=k.vx*wd;k.y+=k.vy*wd;if(k.x<BX0+30||k.x>BX1-30){k.vx*=-1;k.x=Math.max(BX0+30,Math.min(BX1-30,k.x))}if(k.y<BY0+40||k.y>BY1-30){k.vy*=-1;k.y=Math.max(BY0+40,Math.min(BY1-30,k.y))}
     if(k.say<=0){k.say=2.2+Math.random();fx.push({x:k.x,y:k.y-46,vx:0,vy:-35,l:1.1,txt:'SIX SEVEN!',tc:'#ffd447'})}}
-  if(aura){const a=aura;a.t+=wd;a.l-=wd;a.dirT-=wd;const sp=(260-P.r*1.2)*1.65,dx=a.x-P.x,dy=a.y-P.y,dist=Math.hypot(dx,dy);
+  if(aura){const a=aura;a.t+=wd;a.l-=wd;a.dirT-=wd;const sp=(260-P.r*1.2)*1.65,NV=nearest(a),dx=a.x-NV.x,dy=a.y-NV.y,dist=Math.hypot(dx,dy),pd=Math.hypot(a.x-(P.rx??P.x),a.y-(P.ry??P.y));
     if(a.dirT<=0){const an=dist<420?Math.atan2(dy,dx)+(Math.random()-.5)*2.4:Math.random()*6.28;a.vx=Math.cos(an)*sp;a.vy=Math.sin(an)*sp;a.dirT=.18+Math.random()*.3;for(let q=0;q<5;q++)fx.push({x:a.x,y:a.y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,l:.5,c:'#ffd447',r:2+Math.random()*3})}
     else{const m=Math.hypot(a.vx,a.vy)||1;a.vx=a.vx/m*sp;a.vy=a.vy/m*sp}
     a.x+=a.vx*wd;a.y+=a.vy*wd;if(a.x<BX0+25||a.x>BX1-25){a.vx*=-1;a.x=Math.max(BX0+25,Math.min(BX1-25,a.x));a.dirT=Math.min(a.dirT,.06)}if(a.y<BY0+25||a.y>BY1-25){a.vy*=-1;a.y=Math.max(BY0+25,Math.min(BY1-25,a.y));a.dirT=Math.min(a.dirT,.06)}
-    if(dist<P.r+16){boostT=10;aura=null;kidT=kidDelay();shake=10;burst(a.x,a.y,'#ffd447',30,'x2 POINTS! SIX SEVEN!','#ffe36b')}
+    if(pd<P.r+16&&P.rx==null){boostT=10;aura=null;kidT=kidDelay();shake=10;burst(a.x,a.y,'#ffd447',30,'x2 POINTS! SIX SEVEN!','#ffe36b')}
     else if(a.l<=0){burst(a.x,a.y,'#ffd447',10,'the aura faded...','#fff8e6');aura=null;kidT=kidDelay()}}
   for(const w of warns){w.t+=wd;if(w.t>=w.dur){w.done=1;runWarn(w);burst(w.x,w.y,'#ffffff',6)}}warns=warns.filter(w=>!w.done);
   spawnT-=wd;if(!SCH&&spawnT<=0&&mk.length+warns.filter(w=>w.k==='a').length<14){spawn();spawnT=1.2}
   nanaT-=wd*(SPECIAL?2.2:1);if(on('gold')&&nanaT<=0){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#ffd447',()=>nanas.push({x,y,l:7}));nanaT=14+Math.random()*8}
   poisonT-=wd*EV*(SPECIAL?2.2:1);if(on('poison')&&poisonT<=0&&poison.length<3+Math.min(3,si)){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#9b5de5',()=>poison.push({x,y,l:10,t:Math.random()*6}));poisonT=4+Math.random()*4}
   for(const f of nanas){f.l-=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+18){f.l=0;P.inv=5;burst(f.x,f.y,'#ffd447',16,'MEGA WORM MODE!')}}
-  for(const f of poison){f.l-=wd;f.t+=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+16){f.l=0;P.r=Math.max(16,P.r*.72);shake=8;burst(f.x,f.y,'#9b5de5',18,'POISONED! SHRINK!','#c9f27a')}}
+  for(const f of poison){f.l-=wd;f.t+=wd;if(Math.hypot(f.x-P.x,f.y-P.y)<P.r+16){f.l=0;shrinkQ(P,.72,'A purple banana shrank you into nothing');shake=8;burst(f.x,f.y,'#9b5de5',18,'POISONED! SHRINK!','#c9f27a')}}
   nanas=nanas.filter(f=>f.l>0);poison=poison.filter(f=>f.l>0);
   greenT-=wd*EV*(SPECIAL?2.2:1);if(on('green')&&greenT<=0&&greens.length<2){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#5ee05e',()=>greens.push({x,y,l:12,t:0}));greenT=14+Math.random()*8}
   pinkT-=wd*EV*(SPECIAL?2.2:1);if(on('pink')&&pinkT<=0&&pinks.length<2){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);warnThen(x,y,'#ffb3d9',()=>pinks.push({x,y,l:12,t:0}));pinkT=15+Math.random()*8}
@@ -366,7 +368,7 @@ function step0(dt,wd){
   cms=cms.filter(c=>!c.dead);for(const cc of cms.slice()){cm=cc;
   if(cm){cm.t+=wd;const TG=kid||nearest(cm),want=Math.atan2(TG.y-(cm.y+6),TG.x-cm.x);cm.aim+=(Math.atan2(Math.sin(want-cm.aim),Math.cos(want-cm.aim)))*Math.min(1,wd*6);
     if(cm.state==='in'){cm.x+=cm.dir*140*wd;if((cm.tx-cm.x)*cm.dir<=0){cm.state='shoot';cm.st=1;burst(cm.x,cm.y-60,'#ffffff',2,'Stay cool.','#9fe8ff')}}
-    else if(cm.state==='shoot'){cm.st-=wd;if(cm.st<=0){const ax=cm.x+Math.cos(cm.aim)*60,ay=cm.y+6+Math.sin(cm.aim)*60,tx=(kid||nearest(cm)).x,ty=(kid||nearest(cm)).y,d=Math.hypot(tx-ax,ty-ay)||1;
+    else if(cm.state==='shoot'){cm.st-=wd;if(cm.st<=0&&!kid&&!vis(nearest(cm)))cm.st=.4;else if(cm.st<=0){const ax=cm.x+Math.cos(cm.aim)*60,ay=cm.y+6+Math.sin(cm.aim)*60,tx=(kid||nearest(cm)).x,ty=(kid||nearest(cm)).y,d=Math.hypot(tx-ax,ty-ay)||1;
         nuts.push({x:ax,y:ay,vx:(tx-ax)/d*380,vy:(ty-ay)/d*380,tx,ty,t:0,spin:0});cm.shots--;cm.st=1.2;cm.kick=.15;for(let q=0;q<6;q++)fx.push({x:ax,y:ay,vx:Math.cos(cm.aim)*60+(Math.random()-.5)*60,vy:Math.sin(cm.aim)*60+(Math.random()-.5)*60,l:.4,c:'rgba(230,230,230,.8)',r:4+Math.random()*4});
         if(cm.shots<=0){cm.state='out';cm.dir*=-1}}}
     else{cm.x+=cm.dir*160*wd;if(cm.x<-90||cm.x>W+90){cm=null;cmT=28+Math.random()*15}}
@@ -378,27 +380,27 @@ function step0(dt,wd){
   nuts=nuts.filter(n=>!n.gone);
   // ---- runaway burger ----
   burgerT-=wd*EV;if(on('burger')&&!burger&&burgerT<=0){burgerT=999;const x=80+Math.random()*(W-160),y=80+Math.random()*(H-160);warnThen(x,y,'#ffd447',()=>{burger={x,y,vx:0,vy:0,dirT:0,t:0,l:16};burst(x,y,'#ffd447',12,'A BURGER APPEARED!')})}
-  if(burger){const b=burger;b.t+=wd;b.l-=wd;b.dirT-=wd;const spd=(260-P.r*1.2)*1.1,dx=b.x-P.x,dy=b.y-P.y,dist=Math.hypot(dx,dy);
+  if(burger){const b=burger;b.t+=wd;b.l-=wd;b.dirT-=wd;const spd=(260-P.r*1.2)*1.1,NV=nearest(b),dx=b.x-NV.x,dy=b.y-NV.y,dist=Math.hypot(dx,dy),pd=Math.hypot(b.x-P.x,b.y-P.y);
     if(b.dirT<=0){const a=dist<380?Math.atan2(dy,dx)+(Math.random()-.5)*2.6:Math.random()*6.28;b.vx=Math.cos(a)*spd;b.vy=Math.sin(a)*spd;b.dirT=.22+Math.random()*.4;for(let q=0;q<4;q++)fx.push({x:b.x,y:b.y+16,vx:(Math.random()-.5)*80,vy:-Math.random()*40,l:.4,c:'rgba(200,170,120,.8)',r:3+Math.random()*3})}
     else{const m=Math.hypot(b.vx,b.vy)||1;b.vx=b.vx/m*spd;b.vy=b.vy/m*spd}
     b.x+=b.vx*wd;b.y+=b.vy*wd;
     if(b.x<BX0+30||b.x>BX1-30){b.vx*=-1;b.x=Math.max(BX0+30,Math.min(BX1-30,b.x));b.dirT=Math.min(b.dirT,.08)}
     if(b.y<BY0+30||b.y>BY1-30){b.vy*=-1;b.y=Math.max(BY0+30,Math.min(BY1-30,b.y));b.dirT=Math.min(b.dirT,.08)}
-    if(dist<P.r+20){P.r=Math.min(85,P.r+26);P.chomp=1;shake=12;score+=100;upd();burst(b.x,b.y,'#ffd447',30,'MEGA BURGER! SUPER SIZE!','#ffe36b');burger=null;burgerT=20+Math.random()*15}
+    if(pd<P.r+20){P.r=Math.min(85,P.r+26);P.chomp=1;shake=12;score+=100;upd();burst(b.x,b.y,'#ffd447',30,'MEGA BURGER! SUPER SIZE!','#ffe36b');burger=null;burgerT=20+Math.random()*15}
     else if(b.l<=0){burst(b.x,b.y,'#ffffff',10,'bye bye!','#fff8e6');burger=null;burgerT=18+Math.random()*12}}
   spudT-=wd*EV;if(on('potato')&&spudT<=0&&spuds.length<(waveIs('potato')?7:2+Math.min(2,si))){let x,y,tr=0;do{x=80+Math.random()*(W-160);y=90+Math.random()*(H-160);tr++}while(Math.hypot(x-P.x,y-P.y)<140&&tr<20);warnThen(x,y,'#ff7a1a',()=>spuds.push({x,y,t:0,fuse:3+Math.random()*1.5}));spudT=waveIs('potato')?.4+Math.random()*.6:4+Math.random()*4}
   for(const sp of spuds){sp.t+=wd;if(sp.t>=sp.fuse){sp.gone=1;shake=10;burst(sp.x,sp.y,'#9bbf4a',22,'PFFFFFT!','#c9f27a');burst(sp.x,sp.y,'#c9935a',10);
     for(let k=0;k<4;k++)clouds.push({x:sp.x+(Math.random()-.5)*60,y:sp.y+(Math.random()-.5)*40,l:7+Math.random()*2,r:50+Math.random()*30,s:Math.random()*9,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*10});
     for(const d of mk)if(!d.dead&&Math.hypot(d.x-sp.x,(d.y-sp.y)/.75)<SPUD_R){d.dead=1;porkify(d,'SALTED PORK!')}
     cloneOnly(sp.x,sp.y,SPUD_R,.75);
-    for(const q of live())if(Math.hypot(sp.x-q.x,sp.y-q.y)<SPUD_R+q.r*.5&&!q.inv){q.r=Math.max(16,q.r*.75);burst(q.x,q.y-q.r,'#9bbf4a',10,'STINKY! SHRINK!','#c9f27a')}}}
+    for(const q of live())if(Math.hypot(sp.x-q.x,sp.y-q.y)<SPUD_R+q.r*.5&&!q.inv){shrinkQ(q,.75,'A fart potato shrank you into nothing');burst(q.x,q.y-q.r,'#9bbf4a',10,'STINKY! SHRINK!','#c9f27a')}}}
   spuds=spuds.filter(s2=>!s2.gone);
   // ---- school bus ----
   busT-=wd*EV;if(on('bus')&&buses.length<(BBM||waveIs('bus')?7:1)&&busT<=0){const dir=Math.random()<.5?1:-1;buses.push({dir,x:dir>0?-140:W+140,y:90+Math.random()*(H-200),warn:1.6,t:0});if(BBM||waveIs('bus'))busT=.5+Math.random()*.9}
   buses=buses.filter(b=>!b.dead);for(const bb of buses.slice()){bus=bb;
   if(bus){bus.t+=wd;if(bus.warn>0)bus.warn-=wd;else{const sc=bus.mini?.5:1;
     if(bus.mech){mechStep(wd)}
-    else if(bus.missile){bus.mT-=wd;if(bus.lock>0){bus.lock-=wd;const T=nearest(bus);bus.ang=Math.atan2(T.y-bus.y,T.x-bus.x)}
+    else if(bus.missile){bus.mT-=wd;if(bus.lock>0){bus.lock-=wd;const T=nearest(bus);if(vis(T))bus.ang=Math.atan2(T.y-bus.y,T.x-bus.x)}
       else{const sp=900+si*30;bus.x+=Math.cos(bus.ang)*sp*wd;bus.y+=Math.sin(bus.ang)*sp*wd;
         if(wd>0)for(let q=0;q<3;q++)fx.push({x:bus.x-Math.cos(bus.ang)*50+(Math.random()-.5)*8,y:bus.y-Math.sin(bus.ang)*50+(Math.random()-.5)*8,vx:-Math.cos(bus.ang)*40+(Math.random()-.5)*30,vy:-Math.sin(bus.ang)*40+(Math.random()-.5)*30,l:.9+Math.random()*.4,c:'rgba(150,150,150,.55)',r:6+Math.random()*7});
         if(bus.x<-40||bus.x>W+40||bus.y<-40||bus.y>H+40){busBoom(Math.max(0,Math.min(W,bus.x)),Math.max(0,Math.min(H,bus.y)))}}
@@ -431,7 +433,7 @@ function step0(dt,wd){
     if(bus&&bus.spinT==null&&!bus.missile&&!bus.mech)for(const f of browns)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;bus.mini=false;shake=10;burst(f.x,f.y,'#7a4a1e',18,'UH OH... SPINNING!','#e0b98a');break}
     if(bus&&bus.spinT==null&&!bus.missile&&!bus.mech)for(const f of nanas)if(f.l>0&&hit(f.x,f.y,18)){f.l=0;bus.spinT=2.5;bus.rot=0;shake=10;burst(f.x,f.y,'#ffd447',18,'UH OH... SPINNING!','#ffe36b');break}
     if(bus){for(const d of mk)if(!d.dead&&hit(d.x,d.y,d.r*.7)){d.dead=1;porkify(d,'SALTED PORK!')}if(kid&&hit(kid.x,kid.y,14))killKid();
-      if(!(P.ghost>0)&&!(P.inv>0)&&!(P.air>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);if(bus.missile){busBoom(bus.x,bus.y);if(!P.micro)startMicro(P);return}const why=bus.mech?'The dancing bus mech got you':bus.mini?'A mini bus flattened you':'A school bus flattened you';return end(why)}
+      if(!(P.ghost>0)&&!(P.inv>0)&&!(P.air>0)&&hit(P.x,P.y,P.r*.8)){burst(P.x,P.y,'#d39f88',30,'SPLAT!');shake=18;draw(performance.now()/1000);if(bus.missile){busBoom(bus.x,bus.y);if(!P.micro)startMicro(P);else end('The missile bus hit you when you were already tiny');return}const why=bus.mech?'The dancing bus mech got you':bus.mini?'A mini bus flattened you':'A school bus flattened you';return end(why)}
       if(!bus.mini&&!bus.missile&&!bus.mech&&!bus.space&&(bus.x<-260||bus.x>W+260)){bus=null;busT=10+Math.random()*10}}}}}
   if(!bus)bb.dead=true}bus=null;buses=buses.filter(b=>!b.dead);if(BBM||waveIs('bus'))busT=Math.min(busT,1.4);
   for(const p of pork){p.l-=wd;if(Math.hypot(p.x-P.x,p.y-P.y)<P.r+16){p.l=0;const pts=Math.max(1,Math.round(p.r*(1+si*.25)*PTS*(boostT>0?2:1)));score+=pts;P.r=Math.min(85,Math.sqrt(P.r*P.r+p.r*p.r*.3));P.chomp=1;burst(p.x,p.y,'#f2b8a0',10,'+'+pts+' SALTY!');upd()}}
@@ -452,14 +454,14 @@ function step0(dt,wd){
     {const ov=animalAI(d,wd);if(ov){tx=ov[0];ty=ov[1];sp=ov[2]}}
     if(SPECIAL&&wd>0)animalBananas(d);
     for(const k of ['fastT','goldT','dizzyT','greenT','jumpT','jcd'])if(d[k]>0)d[k]-=wd;
-    if(d.air>0){d.air-=wd;const p=1-Math.max(0,d.air)/d.airMax;d.x=d.jsx+(d.jtx-d.jsx)*p;d.y=d.jsy+(d.jty-d.jsy)*p;d.z=Math.sin(p*Math.PI)*120;if(d.air<=0){d.z=0;d.jcd=1.5;shake=Math.max(shake,4)}continue}
+    if(d.air>0){d.air-=wd;const p=1-Math.max(0,d.air)/d.airMax;d.x=d.jsx+(d.jtx-d.jsx)*p;d.y=d.jsy+(d.jty-d.jsy)*p;d.z=Math.sin(p*Math.PI)*(d.airMax>1?170:120);if(d.air<=0){d.z=0;d.jcd=1.5;shake=Math.max(shake,4)}continue}
     if(d.rocket){const R=d.rocket;R.t-=wd;d.x+=R.vx*wd;d.y+=R.vy*wd;if(R.vx)d.face=Math.sign(R.vx);
       if(wd>0)fx.push({x:d.x-R.vx*.06,y:d.y-R.vy*.06,vx:-R.vx*.15+(Math.random()-.5)*40,vy:-R.vy*.15+(Math.random()-.5)*40,l:.5,c:Math.random()<.5?'#ffd447':'rgba(150,150,150,.6)',r:4+Math.random()*5});
       for(const e of mk)if(e!==d&&!e.dead&&Math.hypot(e.x-d.x,e.y-d.y)<e.r*.7+d.r*.6){e.dead=1;porkify(e,'RAMMED!')}
       if(!P.micro&&!(P.air>0)&&!(P.ghost>0)&&!(P.inv>0)&&Math.hypot(P.x-d.x,P.y-d.y)<P.r+d.r*.7){burst(P.x,P.y,'#ff8c1a',30,'ROCKET ANIMAL!');shake=18;draw(performance.now()/1000);return end('A rocket animal hit you')}
       const off=!OW&&(d.x<-120||d.x>W+120||d.y<-120||d.y>H+120);if(R.t<=0||off){d.rocket=null;if(off)d.dead=1;else burst(d.x,d.y,'#ff8c1a',8,'*fizzle*','#ffc78a')}
       continue}
-    if(d.jumpT>0&&!(d.jcd>0)&&wd>0){const T=nearest(d),big=d.r>T.r*1.05,dx=T.x-d.x,dy=T.y-d.y,dd=Math.hypot(dx,dy)||1;if(dd<450){d.air=.9;d.airMax=.9;d.jsx=d.x;d.jsy=d.y;if(big){d.jtx=T.x;d.jty=T.y;fx.push({x:d.x,y:d.y-d.r-20,vx:0,vy:-30,l:.7,txt:'POUNCE!',tc:'#ffd6ea'})}else{d.jtx=d.x-dx/dd*240;d.jty=d.y-dy/dd*240}continue}}
+    if(d.jumpT>0&&!(d.jcd>0)&&wd>0){const T=nearest(d),big=d.r>T.r*1.05,dx=T.x-d.x,dy=T.y-d.y,dd=Math.hypot(dx,dy)||1,gj=d.greenT>0;if(dd<(gj?820:450)){d.air=gj?1.15:.9;d.airMax=d.air;d.jsx=d.x;d.jsy=d.y;if(big){d.jtx=T.x;d.jty=T.y;fx.push({x:d.x,y:d.y-d.r-20,vx:0,vy:-30,l:.7,txt:'POUNCE!',tc:'#ffd6ea'})}else{d.jtx=d.x-dx/dd*(gj?500:240);d.jty=d.y-dy/dd*(gj?500:240)}continue}}
     if(d.still){tx=0;ty=0;sp=0}
     if(d.dizzyT>0){const a=d.t*4+Math.sin(d.t*7)*2;tx=Math.cos(a);ty=Math.sin(a);sp=110}
     if(d.fastT>0)sp*=1.8;if(d.greenT>0)sp*=2.4;
@@ -483,12 +485,12 @@ function nutBoom(x,y){const R=SDI?180:120;shake=16;booms.push({x,y,t:0,R});
   fx.push({x,y:y-34,vx:0,vy:-45,l:1.2,txt:'NUTS!',big:1,tc:'#f2d29b'});
   for(const d of mk)if(!d.dead&&Math.hypot(d.x-x,d.y-y)<R){d.dead=1;porkify(d,'SALTED PORK!')}if(kid&&Math.hypot(kid.x-x,kid.y-y)<R)killKid();
   cloneOnly(x,y,R,.75);
-  for(const q of live())if(Math.hypot(q.x-x,q.y-y)<R+q.r*.5&&!q.inv){q.r=Math.max(16,q.r*.75);burst(q.x,q.y-q.r,'#d9a35a',6,'PEANUT BLAST! SHRINK!','#ffe0a8')}}
+  for(const q of live())if(Math.hypot(q.x-x,q.y-y)<R+q.r*.5&&!q.inv){shrinkQ(q,.75,'A peanut blast shrank you into nothing');burst(q.x,q.y-q.r,'#d9a35a',6,'PEANUT BLAST! SHRINK!','#ffe0a8')}}
 function openGift(g){const GB=SDI?165:110;g.done=1;const x=g.x,y=g.gy,roll=Math.random();
   for(let i=0;i<14;i++){const a=Math.random()*6.28,s2=80+Math.random()*160;fx.push({x,y,vx:Math.cos(a)*s2,vy:Math.sin(a)*s2,l:.7,c:i%2?g.col:'#ffd447',r:3+Math.random()*4})}
   if(roll<.3){shake=14;booms.push({x,y,t:0,R:GB});fx.push({x,y:y-30,vx:0,vy:-40,l:1.2,txt:'PRESENT BOMB!',big:1,tc:'#ff9a3d'});
     for(const d of mk)if(!d.dead&&Math.hypot(d.x-x,d.y-y)<GB){d.dead=1;porkify(d,'SALTED PORK!')}
-    for(const q of live())if(Math.hypot(q.x-x,q.y-y)<GB+q.r*.5&&!q.inv){q.r=Math.max(16,q.r*.8);burst(q.x,q.y-q.r,'#ff7a1a',6,'OUCH! SHRINK!','#ffb36b')}}
+    for(const q of live())if(Math.hypot(q.x-x,q.y-y)<GB+q.r*.5&&!q.inv){shrinkQ(q,.8,'A present blast shrank you into nothing');burst(q.x,q.y-q.r,'#ff7a1a',6,'OUCH! SHRINK!','#ffb36b')}}
   else if(roll<.65){const type=TYPES[Math.random()*TYPES.length|0],r=10+Math.random()*(Math.min(95,P.r*1.9)-10);makeAnimal(type,x,y,r);burst(x,y-30,'#ffffff',4,'SURPRISE '+type.toUpperCase()+'!',r>P.r*1.05?'#ff6b6b':'#fff8e6')}
   else{const k=SDI?1+(Math.random()*2|0):Math.random()*3|0;if(k===0){nanas.push({x,y,l:7});burst(x,y-30,'#ffd447',4,'GOLDEN BANANA!')}else if(k===1){poison.push({x,y,l:10,t:0});burst(x,y-30,'#9b5de5',4,'POISON BANANA!','#c9f27a')}else{peels.push({x,y,l:16,a:Math.random()*6});burst(x,y-30,'#ffd447',4,'BANANA PEEL!','#ffe36b')}}}
 function killKid(){if(!kid)return;const k=kid;kid=null;aura={x:k.x,y:k.y,vx:0,vy:0,dirT:0,l:14,t:0};shake=10;burst(k.x,k.y,'#ffd447',34,'6-7 AURA RELEASED!','#ffe36b')}
@@ -504,7 +506,7 @@ function waveStep(wd){EV=(SDI?2:1)*(CWM&&wavePh==='active'?3:1);if(!CWM||waveN>5
     if(waveT<=0){waveN++;if(waveN>5){fx.push({x:W/2,y:H/2-40,vx:0,vy:-15,l:2.2,txt:'ALL 5 WAVES SURVIVED! FIND THE HOLE!',big:1,tc:'#7ed957'})}else{wavePh='intro';waveT=2.5;fx.push({x:W/2,y:H/2-40,vx:0,vy:-15,l:2,txt:'WAVE CLEARED!',big:1,tc:'#c9f7a8'})}}}
   for(const r of rains){r.vy+=600*wd;r.y+=r.vy*wd;r.a+=wd*8;if(r.y>=r.ty){r.done=1;const it={x:r.x,y:r.ty,l:10,t:0};if(r.k==='gold')nanas.push({x:r.x,y:r.ty,l:7});else if(r.k==='poison')poison.push(it);else if(r.k==='tiny')tinies.push(it);else if(['grey','double','orange'].includes(r.k))dropBanana(r.k,r.x,r.ty);else if(r.k==='green')greens.push({x:r.x,y:r.ty,l:12,t:0});else if(r.k==='pink')pinks.push({x:r.x,y:r.ty,l:12,t:0});else if(r.k==='ghostb')ghostNs.push({x:r.x,y:r.ty,l:12,t:0});else if(r.k==='black')blacks.push({x:r.x,y:r.ty,l:15});else if(r.k==='mold')molds.push({x:r.x,y:r.ty,l:12,t:0});else if(r.k==='brown')browns.push({x:r.x,y:r.ty,l:14,t:0});else peels.push({x:r.x,y:r.ty,l:16,a:Math.random()*6});for(let q=0;q<5;q++)fx.push({x:r.x,y:r.ty,vx:(Math.random()-.5)*80,vy:-Math.random()*60,l:.4,c:'rgba(255,255,255,.8)',r:2+Math.random()*2})}}
   rains=rains.filter(r=>!r.done)}
-function mechStep(wd){const b=bus;b.mT-=wd;b.t2+=wd;b.land=false;const T=nearest(b);
+function mechStep(wd){const b=bus;b.mT-=wd;b.t2+=wd;b.land=false;let T=nearest(b);if(!vis(T))T={x:b.x+Math.cos(b.t2*2)*60,y:b.y+Math.sin(b.t2*2)*60};
   if(b.mst==='dance'){b.rot+=wd*12;const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1;b.x+=dx/d*70*wd;b.y+=dy/d*70*wd;if(wd>0&&Math.random()<.15)fx.push({x:b.x+(Math.random()-.5)*60,y:b.y-60,vx:(Math.random()-.5)*40,vy:-50,l:1,txt:Math.random()<.5?'♪':'♫',tc:'#ffd447'});
     if(b.t2>1.3){b.mst='jump';b.t2=0;b.sx=b.x;b.sy=b.y;b.jx=T.x;b.jy=T.y;fx.push({x:b.x,y:b.y-80,vx:0,vy:-30,l:.8,txt:'BOING!',tc:'#ffb3b3'})}}
   else{const p=Math.min(1,b.t2/.9);b.x=b.sx+(b.jx-b.sx)*p;b.y=b.sy+(b.jy-b.sy)*p;b.z=Math.sin(p*Math.PI)*170;b.rot+=wd*6;
@@ -548,7 +550,7 @@ function animalBananas(d){if(d.still||d.rocket||d.dead)return;const L=[[tinies,'
     else if(k==='green'){d.greenT=8;fx.push({x:d.x,y:d.y-d.r-10,vx:0,vy:-30,l:.9,txt:'ZOOM! (zigzag to dodge)',tc:'#c9f7a8'})}
     else if(k==='grey'){bigBoom(d.x,d.y,'ANIMAL KABOOM!');return}
     else if(k==='double'){mk.push(Object.assign({},d,{x:d.x+(d.x<W/2?1:-1)*d.r*2.4,still:true,vx:0,vy:0,rocket:null,air:0,z:0,jumpT:0,fastT:0,greenT:0,dizzyT:0,goldT:0,invis:0}));fx.push({x:d.x,y:d.y-d.r-10,vx:0,vy:-30,l:.9,txt:'animal clone!',tc:'#bff2ff'})}
-    else if(k==='orange'){const T=nearest(d),big=d.r>T.r*1.05,dx=T.x-d.x,dy=T.y-d.y,dd=Math.hypot(dx,dy)||1,s2=big?1:-1;d.rocket={vx:dx/dd*s2*720,vy:dy/dd*s2*720,t:2.6};fx.push({x:d.x,y:d.y-d.r-10,vx:0,vy:-30,l:.9,txt:big?'ROCKET! DODGE!':'rocket getaway!',tc:'#ffc78a'});return}
+    else if(k==='orange'){const T=nearest(d),big=vis(T)&&d.r>T.r*1.05,ra=Math.random()*6.28;let dx=T.x-d.x,dy=T.y-d.y;if(!vis(T)){dx=Math.cos(ra);dy=Math.sin(ra)}const dd=Math.hypot(dx,dy)||1,s2=big||!vis(T)?1:-1;d.rocket={vx:dx/dd*s2*720,vy:dy/dd*s2*720,t:2.6};fx.push({x:d.x,y:d.y-d.r-10,vx:0,vy:-30,l:.9,txt:big?'ROCKET! DODGE!':'rocket getaway!',tc:'#ffc78a'});return}
     else{d.jumpT=9;d.jcd=.4;fx.push({x:d.x,y:d.y-d.r-10,vx:0,vy:-30,l:.9,txt:'it can JUMP now!',tc:'#ffd6ea'})}}}
   // seek nearby bananas when not busy chasing
   }
@@ -561,14 +563,14 @@ function bigBoom(x,y,txt){const R=BOOM_R*1.15;shake=20;booms.push({x,y,t:0,R});
   fx.push({x,y:y-40,vx:0,vy:-40,l:1.4,txt:txt||'KABOOM!',big:1,tc:'#ff9a3d'});
   for(const d of mk)if(!d.dead&&Math.hypot(d.x-x,d.y-y)<R){d.dead=1;porkify(d,'CRISPY PORK!')}if(kid&&Math.hypot(kid.x-x,kid.y-y)<R)killKid();
   for(const q of live()){if(q.ship>0||q.inv>0)continue;const qx=q.rx??q.x,qy=q.ry??q.y,me=Math.hypot(qx-x,qy-y)<R+q.r*.5,cl=q.clone&&Math.hypot(q.clone.x-x,q.clone.y-y)<R+q.r*.5;
-    if(me||cl){q.r=Math.max(16,q.r*.7);const bx=me?qx:q.clone.x,by=me?qy:q.clone.y;burst(bx,by-q.r,'#ff7a1a',10,me?'KABOOM! SHRINK!':'YOUR CLONE GOT BLASTED! SHRINK!','#ffb36b')}}}
-function cloneOnly(x,y,R,k){for(const q of live()){const c=q.clone;if(!c||q.inv>0||q.ship>0)continue;if(Math.hypot(c.x-x,c.y-y)<R+q.r*.5&&Math.hypot((q.rx??q.x)-x,(q.ry??q.y)-y)>=R+q.r*.5){q.r=Math.max(16,q.r*k);burst(c.x,c.y-q.r,'#7fe0ff',8,'CLONE HIT! YOU SHRINK!','#bff2ff')}}}
+    if(me||cl){shrinkQ(q,.7,'An explosion shrank you into nothing');const bx=me?qx:q.clone.x,by=me?qy:q.clone.y;burst(bx,by-q.r,'#ff7a1a',10,me?'KABOOM! SHRINK!':'YOUR CLONE GOT BLASTED! SHRINK!','#ffb36b')}}}
+function shrinkQ(q,k,why){if(!running||q.dead)return;if(q.micro||q.r<=16.5){if(q.ghost>0||q.inv>0)return;const o=P;P=q;burst(q.x,q.y-q.r,'#ff4d4d',20,'TOO SMALL TO SHRINK!','#ff6b6b');shake=14;end(why||'You shrank into nothing');P=o;return}q.r=Math.max(16,q.r*k)}
+function cloneOnly(x,y,R,k){for(const q of live()){const c=q.clone;if(!c||q.inv>0||q.ship>0)continue;if(Math.hypot(c.x-x,c.y-y)<R+q.r*.5&&Math.hypot((q.rx??q.x)-x,(q.ry??q.y)-y)>=R+q.r*.5){shrinkQ(q,k,'A blast on your clone shrank you into nothing');burst(c.x,c.y-q.r,'#7fe0ff',8,'CLONE HIT! YOU SHRINK!','#bff2ff')}}}
 function makeClone(q){const off=q.x<(OW?W/2:WW/2)?70:-70;return{ax:q.x+off,ay:q.y,x:q.x+off*2,y:q.y,vx:0,vy:0,inv:1,trail:q.trail.map(p=>({x:p.x+off*2,y:p.y}))}}
 function cloneDie(txt){const c=P.clone;P.clone=null;shake=10;burst(c.x,c.y,'#7fe0ff',24,txt,'#bff2ff')}
 function cloneStep(dt){const c=P.clone,r=P.r;
-  let dx=P.x-c.ax,dy=P.y-c.ay,d=Math.hypot(dx,dy);if(d>200){c.ax+=dx/d*(d-200);c.ay+=dy/d*(d-200)}
-  let nx=2*c.ax-P.x,ny=2*c.ay-P.y;if(!OW){nx=Math.max(r,Math.min(WW-r,nx));ny=Math.max(r,Math.min(WH-r,ny))}if(SCH)pushOut(c,Math.min(r*.8,30));
-  c.vx=(nx-c.x)/Math.max(dt,1e-3);c.vy=(ny-c.y)/Math.max(dt,1e-3);c.x=nx;c.y=ny;
+  c.vx=OW?P.vx:-P.vx;c.vy=P.vy;c.x+=c.vx*dt;c.y+=c.vy*dt;
+  if(OW){c.x=Math.max(r,Math.min(W-r,c.x));c.y=Math.max(r,Math.min(H-r,c.y))}else{c.x=Math.max(r,Math.min(WW-r,c.x));c.y=Math.max(r,Math.min(WH-r,c.y))}if(SCH)pushOut(c,Math.min(r*.8,30));
   const h=c.trail[0];if(Math.hypot(c.x-h.x,c.y-h.y)>2){c.trail.unshift({x:c.x,y:c.y});if(c.trail.length>600)c.trail.pop()}
   if(c.inv>0){c.inv-=dt;return}
   for(const e of mk){if(e.dead||e.air>0)continue;const q=Math.hypot(e.x-c.x,e.y-c.y);
@@ -633,7 +635,7 @@ function drawShip(t){const a=Math.atan2(P.vy,P.vx||.001),s=Math.max(.9,P.r/26),F
   ctx.save();ctx.beginPath();ctx.arc(14,0,12,0,6.28);ctx.fillStyle='#9fd8f0';ctx.fill();ctx.clip();if(FI&&(FI.width||FI.naturalWidth)){ctx.translate(14,0);ctx.rotate(-a);try{ctx.drawImage(FI,-12,-12,24,24)}catch(e){}}ctx.restore();
   ctx.beginPath();ctx.arc(14,0,12,0,6.28);ctx.strokeStyle='#1d1008';ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(10,-5,3,0,6.28);ctx.fill();
   ctx.restore()}
-function drawClone(t){const c=P.clone,o=P;P=Object.assign({},o,{x:c.x,y:c.y,vx:c.vx,vy:c.vy,trail:c.trail,pinkT:0,air:0,clone:null});ctx.save();ctx.globalAlpha=c.inv>0&&Math.sin(t*30)<0?.35:.82;ctx.filter='hue-rotate(170deg) saturate(1.2)';worm(t,0);ctx.restore();P=o;
+function drawClone(t){const c=P.clone,o=P;P=Object.assign({},o,{x:c.x,y:c.y,vx:c.vx,vy:c.vy,trail:c.trail,pinkT:0,air:0,clone:null,cols:['#8fd3f0','#6cbde0','#2f7fa6']});ctx.save();ctx.globalAlpha=c.inv>0&&Math.sin(t*30)<0?.4:.9;worm(t,0);ctx.restore();P=o;
   ctx.font='400 14px "Lilita One",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1d1008';ctx.fillStyle='#7fe0ff';ctx.strokeText('CLONE',c.x,c.y-P.r-26);ctx.fillText('CLONE',c.x,c.y-P.r-26)}
 function bhR(b){return 16+Math.sqrt(b.mass)*2.2}
 function animalAI(d,wd){
@@ -677,9 +679,9 @@ function microStep(wd){const M=live().filter(q=>q.micro);if(!M.length)return fal
     for(let n=bugs.length+pend;n<10&&M.some(q=>q.micro.t>1.2);n++){const q=M[Math.random()*M.length|0],a=Math.random()*6.28,d=75+Math.random()*100,big=Math.random()<.3;const bx=q.x+Math.cos(a)*d,by=q.y+Math.sin(a)*d,nb={x:0,y:0,r:big?8+Math.random()*4:2+Math.random()*2.5,big,t:Math.random()*9,vx:0,vy:0,dirT:0,col:big?['#3a1a4a','#5a1a1a','#1d2a3a'][Math.random()*3|0]:['#2b2b2b','#7a3a12','#2f6e25','#b5121b'][Math.random()*4|0]};nb.x=bx;nb.y=by;warnThen(bx,by,big?'#ff3b3b':'#c9f7a8',()=>{if(players.some(p=>p.micro))bugs.push(nb)},1,'b')}
     for(const b of bugs){b.t+=wd;b.dirT-=wd;const N=nearestIn(b,M),dx=N.x-b.x,dy=N.y-b.y,d=Math.hypot(dx,dy)||1;
       if(b.big&&d<160){b.vx=dx/d*58;b.vy=dy/d*58}else if(!b.big&&d<45){b.vx=-dx/d*40;b.vy=-dy/d*40}else if(b.dirT<=0){const a=Math.random()*6.28;b.vx=Math.cos(a)*25;b.vy=Math.sin(a)*25;b.dirT=.6+Math.random()}
-      b.x+=b.vx*wd;b.y+=b.vy*wd;b.far=d>300}
+      b.x+=b.vx*wd;b.y+=b.vy*wd;b.far=Math.min(...M.map(q=>Math.hypot(q.x-b.x,q.y-b.y)))>300}
     bugs=bugs.filter(b=>!b.far&&!b.gone);
-    stompT-=wd;if(stompT<=0){const q=M[Math.random()*M.length|0],a=Math.random()*6.28,d=Math.random()*45;stomps.push({x:q.x+Math.cos(a)*d+q.vx*.4,y:q.y+Math.sin(a)*d+q.vy*.4,t:0,dur:.95,R:24,col:['#8a5a2b','#f7a8b8','#d9a441','#1f2633','#7ed957'][Math.random()*5|0]});stompT=.8+Math.random()*.7}
+    stompT-=wd;if(stompT<=0){const q=M[Math.random()*M.length|0],a=Math.random()*6.28,d=Math.random()*45;const hid=q.invis>0;stomps.push({x:q.x+Math.cos(a)*(hid?60+d*3:d)+(hid?0:q.vx*.4),y:q.y+Math.sin(a)*(hid?60+d*3:d)+(hid?0:q.vy*.4),t:0,dur:.95,R:24,col:['#8a5a2b','#f7a8b8','#d9a441','#1f2633','#7ed957'][Math.random()*5|0]});stompT=.8+Math.random()*.7}
     for(const s2 of stomps){s2.t+=wd;if(s2.t>=s2.dur&&!s2.slammed){s2.slammed=true;s2.fresh=true;shake=Math.max(shake,6);for(let k=0;k<10;k++)fx.push({x:s2.x,y:s2.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*50,l:.5,c:'rgba(160,130,90,.7)',r:2+Math.random()*3})}}
     stomps=stomps.filter(s2=>s2.t<s2.dur+.5)}
   if(P.micro){for(const s2 of stomps)if(s2.fresh&&!(P.air>0)&&Math.hypot(s2.x-P.x,s2.y-P.y)<s2.R+P.r*.5&&!(P.ghost>0)){burst(P.x,P.y,'#d39f88',14,'STOMPED!','#ff6b6b');shake=12;draw(performance.now()/1000);end('An animal stomped on you');return true}
@@ -691,7 +693,7 @@ function bearStep(wd){let r=false;const L=bears.filter(b=>!b.dead);if(!L.length)
 function bearCore(wd,first){
   if(wd>0){if(first)bearT-=wd*EV;if(first&&on('bear')&&bears.length<(waveIs('bear')?3:1)&&bearT<=0){bearT=waveIs('bear')?2:999;let x,y,tr=0;do{x=100+Math.random()*(W-200);y=110+Math.random()*(H-200);tr++}while(Math.hypot(x-P.x,y-P.y)<280&&tr<30);warnThen(x,y,'#ffffff',()=>{bears.push({x,y,state:'charge',t:0,runs:0,ang:0,vx:0,vy:0});fx.push({x,y:y-70,vx:0,vy:-25,l:1.6,txt:'A CHRISTMAS POLAR BEAR!',big:1,tc:'#ffffff'})})}
     if(bear){const b=bear;b.t+=wd;
-      if(b.state==='charge'){const T=nearest(b);if(b.t<1.0)b.ang=Math.atan2(T.y-b.y,T.x-b.x);if(b.t>1.3){b.state='run';b.t=0;b.vx=Math.cos(b.ang)*760;b.vy=Math.sin(b.ang)*760;fx.push({x:b.x,y:b.y-60,vx:0,vy:-30,l:.8,txt:'RAAAWR!',tc:'#bff2ff'})}}
+      if(b.state==='charge'){const T=nearest(b);if(b.t<1.0){if(vis(T))b.ang=Math.atan2(T.y-b.y,T.x-b.x);else if(b.t<=wd*1.5)b.ang=Math.random()*6.28}if(b.t>1.3){b.state='run';b.t=0;b.vx=Math.cos(b.ang)*760;b.vy=Math.sin(b.ang)*760;fx.push({x:b.x,y:b.y-60,vx:0,vy:-30,l:.8,txt:'RAAAWR!',tc:'#bff2ff'})}}
       else if(b.state==='run'){b.x+=b.vx*wd;b.y+=b.vy*wd;if(Math.random()<.7)fx.push({x:b.x-b.vx*.04,y:b.y+30,vx:(Math.random()-.5)*60,vy:-Math.random()*40,l:.5,c:'rgba(255,255,255,.85)',r:3+Math.random()*4});
         for(const d of mk)if(!d.dead&&Math.hypot(d.x-b.x,d.y-b.y)<44+d.r*.6){d.dead=1;porkify(d,'SALTED PORK!')}
         if(kid&&Math.hypot(kid.x-b.x,kid.y-b.y)<50)killKid();
@@ -719,7 +721,7 @@ function busBoom(x,y){if(bus)bus.dead=true;bus=null;busT=12+Math.random()*10;sha
   fx.push({x,y:y-40,vx:0,vy:-40,l:1.4,txt:'KABOOM!',big:1,tc:'#ff9a3d'});
   for(const d of mk)if(!d.dead&&Math.hypot(d.x-x,d.y-y)<BOOM_R){d.dead=1;porkify(d,'CRISPY PORK!')}
   cloneOnly(x,y,BOOM_R,.7);
-  for(const q of live())if(Math.hypot(q.x-x,q.y-y)<BOOM_R+q.r*.5){q.r=Math.max(16,q.r*.7);burst(q.x,q.y-q.r,'#ff7a1a',10,'BUS BLAST! SHRINK!','#ffb36b')}}
+  for(const q of live())if(Math.hypot(q.x-x,q.y-y)<BOOM_R+q.r*.5){shrinkQ(q,.7,'A bus blast shrank you into nothing');burst(q.x,q.y-q.r,'#ff7a1a',10,'BUS BLAST! SHRINK!','#ffb36b')}}
 function afterDeath(){const t0=performance.now(),d={r:95,c:['#8a5a2b','#e8c49a'],t:0};
   const f=now=>{const k=(now-t0)/1000;d.t=k*6;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1d1008';ctx.fillRect(0,0,W,H);
     ctx.translate(W/2,H/2-40);ctx.rotate(k*Math.PI*3);monkey(d,false,Math.sin(k*20));ctx.restore();
@@ -1050,7 +1052,7 @@ function drawSpud(sp,t){
 function drawNut(n){ctx.save();ctx.translate(n.x,n.y);ctx.rotate(n.spin);ctx.fillStyle='#d9a35a';ctx.strokeStyle='#6b4420';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-5,0,7,6,0,0,6.28);ctx.ellipse(5,0,7,6,0,0,6.28);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(107,68,32,.5)';ctx.lineWidth=1;for(let k=-8;k<=8;k+=4){ctx.beginPath();ctx.moveTo(k,-4);ctx.lineTo(k,4);ctx.stroke()}ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(n.x-n.vx*.06,n.y-n.vy*.06);ctx.stroke()}
 function drawCool(c,t){const walking=c.state!=='shoot',step=walking?Math.sin(t*12):0,face=Math.cos(c.aim)<0?-1:1;
-  if(c.state==='shoot'&&c.st<.55){ctx.save();ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,40,40,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+Math.cos(c.aim)*60,c.y+6+Math.sin(c.aim)*60);const TG=kid||{x:P.x,y:P.y},TR=kid?20:P.r+6;ctx.lineTo(TG.x,TG.y);ctx.stroke();ctx.restore();
+  if(c.state==='shoot'&&c.st<.55&&(kid||vis(nearest(c)))){ctx.save();ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,40,40,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+Math.cos(c.aim)*60,c.y+6+Math.sin(c.aim)*60);const TG=kid||nearest(c),TR=kid?20:(TG.r||16)+6;ctx.lineTo(TG.x,TG.y);ctx.stroke();ctx.restore();
     ctx.strokeStyle='rgba(255,40,40,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(TG.x,TG.y,TR,0,6.28);ctx.moveTo(TG.x-TR-6,TG.y);ctx.lineTo(TG.x+TR+6,TG.y);ctx.moveTo(TG.x,TG.y-TR-6);ctx.lineTo(TG.x,TG.y+TR+6);ctx.stroke()}
   ctx.save();ctx.translate(c.x,c.y);ctx.scale(1.4,1.4);
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,44,34,8,0,0,6.28);ctx.fill();
